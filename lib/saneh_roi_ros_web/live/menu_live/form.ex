@@ -20,6 +20,9 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
   alias SanehRoiRos.Menu.{Item, Option, OptionGroup}
 
   @drinks "เครื่องดื่ม"
+  @extras "เพิ่มเติม"
+  @ice_cream "ไอศกรีม"
+  @snacks "ขนมถุง"
 
   @impl true
   def mount(params, _session, socket) do
@@ -41,6 +44,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
      |> assign(:base_path, base_path(item))
      |> assign(:groups, Map.new(attached, &{&1.id, &1}))
      |> assign(:attached_ids, Enum.map(attached, & &1.id))
+     |> assign(:preview_picks, %{variant: 0, options: %{}})
      |> assign_item_form(Menu.change_item(item))}
   end
 
@@ -113,6 +117,28 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
     {:noreply, assign_item_form(socket, changeset)}
   end
 
+  # The preview can be tapped like the ordering screen; nothing is saved.
+  def handle_event("preview_variant", %{"index" => index}, socket) do
+    picks = %{socket.assigns.preview_picks | variant: String.to_integer(index)}
+    {:noreply, assign(socket, :preview_picks, picks)}
+  end
+
+  def handle_event("preview_option", %{"group" => group_id, "option" => option_id}, socket) do
+    group = Map.fetch!(socket.assigns.groups, String.to_integer(group_id))
+    option_id = String.to_integer(option_id)
+    chosen = Map.get(socket.assigns.preview_picks.options, group.id, MapSet.new())
+
+    chosen =
+      cond do
+        MapSet.member?(chosen, option_id) -> MapSet.delete(chosen, option_id)
+        group.multi -> MapSet.put(chosen, option_id)
+        true -> MapSet.new([option_id])
+      end
+
+    picks = put_in(socket.assigns.preview_picks, [:options, group.id], chosen)
+    {:noreply, assign(socket, :preview_picks, picks)}
+  end
+
   def handle_event("save", %{"item" => params}, socket) do
     params = Map.put(params, "option_group_ids", socket.assigns.attached_ids)
 
@@ -146,6 +172,8 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
   # ---------------------------------------------------------------- group events
 
   def handle_event("validate_group", %{"group" => params}, socket) do
+    params = apply_max_step(params)
+
     changeset =
       socket.assigns.group
       |> Menu.change_option_group(params)
@@ -175,6 +203,23 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
      |> assign(:attached_ids, List.delete(socket.assigns.attached_ids, id))
      |> push_patch(to: socket.assigns.base_path)}
   end
+
+  # The − / + of "เลือกได้สูงสุด": going below 1 means no limit.
+  defp apply_max_step(%{"max_select_step" => step} = params) do
+    current =
+      case Integer.parse(to_string(params["max_select"])) do
+        {number, _rest} -> number
+        :error -> 0
+      end
+
+    next = max(current + String.to_integer(step), 0)
+
+    params
+    |> Map.delete("max_select_step")
+    |> Map.put("max_select", if(next == 0, do: "", else: to_string(next)))
+  end
+
+  defp apply_max_step(params), do: params
 
   defp attach(socket, %OptionGroup{id: id} = group) do
     ids = socket.assigns.attached_ids
@@ -274,11 +319,11 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           id="group-form"
           phx-change="validate_group"
           phx-submit="save_group"
-          class="flex flex-col gap-7 pt-3 pb-4"
+          class="flex flex-col gap-[22px] pt-2 pb-4"
         >
           <UI.input
             field={@group_form[:name]}
-            label="ชื่อตัวเลือก"
+            label={if(multi?(@group_form), do: "ชื่อชุด", else: "ชื่อตัวเลือก")}
             placeholder="เช่น เส้น, ไม่ใส่"
           />
 
@@ -291,20 +336,47 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             />
             <.switch_field
               id="group-required"
+              plain
               field={@group_form[:required]}
               title="ต้องเลือกก่อนสั่ง"
               subtitle={multi?(@group_form) && "ปิดไว้ = ไม่เลือกเลยก็สั่งได้"}
             />
-            <UI.input
-              :if={multi?(@group_form)}
-              field={@group_form[:max_select]}
-              type="number"
-              label="เลือกได้สูงสุด"
-              hint="เว้นว่าง = ไม่จำกัด · กันพนักงานกดเกิน"
-              placeholder="ไม่จำกัด"
-              min="1"
-              inputmode="numeric"
-            />
+            <div :if={multi?(@group_form)} id="group-max" class="flex min-h-12 items-center gap-2">
+              <span class="flex flex-1 flex-col leading-[1.3]">
+                <span class="text-[15px]">เลือกได้สูงสุด</span>
+                <small class="text-[13px] text-muted">กันพนักงานกดเกิน</small>
+              </span>
+              <input
+                type="hidden"
+                name={@group_form[:max_select].name}
+                value={@group_form[:max_select].value}
+              />
+              <button
+                id="group-max-minus"
+                type="button"
+                name="group[max_select_step]"
+                value="-1"
+                phx-click={JS.dispatch("change")}
+                aria-label="ลดจำนวน"
+                class="size-11 flex-none cursor-pointer rounded-sm bg-primary-tint text-[22px] text-primary"
+              >
+                −
+              </button>
+              <span id="group-max-value" class="min-w-16 text-center text-[15px] font-bold">
+                {max_select_label(@group_form[:max_select].value)}
+              </span>
+              <button
+                id="group-max-plus"
+                type="button"
+                name="group[max_select_step]"
+                value="1"
+                phx-click={JS.dispatch("change")}
+                aria-label="เพิ่มจำนวน"
+                class="size-11 flex-none cursor-pointer rounded-sm bg-primary text-[22px] text-white"
+              >
+                +
+              </button>
+            </div>
           </div>
 
           <div class="flex flex-col gap-2.5">
@@ -383,7 +455,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 id="detach-group"
                 variant={:danger}
                 phx-click="detach_group"
-                class="flex-1 px-3 whitespace-nowrap md:flex-none md:px-5"
+                class="flex-none border-0! bg-transparent! px-3.5 text-[15px] whitespace-nowrap"
               >
                 เอาออกจากเมนูนี้
               </UI.button>
@@ -440,6 +512,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
               field={@form[:category_id]}
               type="select"
               label="หมวด"
+              hint={category_hint(category_name(@form, @categories))}
               options={Enum.map(@categories, &{&1.name, &1.id})}
             />
 
@@ -470,7 +543,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
 
             <div class="flex flex-col gap-2.5">
               <div class="flex items-baseline justify-between">
-                <span class="text-[14px] font-semibold">ขนาดและราคา</span>
+                <span class="text-[14px] font-semibold">{size_title(category_name(@form, @categories))}</span>
                 <span class="text-[13px] text-muted">ชื่อขนาด · ราคา (บาท)</span>
               </div>
               <div class="overflow-hidden rounded-xl border-[1.5px] border-line-soft bg-surface">
@@ -523,7 +596,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                   phx-click={JS.dispatch("change")}
                   class="h-12 w-full cursor-pointer px-4 text-left text-[15px] font-semibold text-primary transition-colors hover:bg-white"
                 >
-                  + เพิ่มขนาด
+                  {add_size_label(category_name(@form, @categories))}
                 </button>
               </div>
               <p
@@ -532,8 +605,12 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
               >
                 {msg}
               </p>
-              <p class="text-[13px] leading-normal text-muted">
-                ชื่อขนาดจะเป็นราคาก็ได้ หรือเป็น เล็ก/กลาง/ใหญ่ ก็ได้ · มีราคาเดียวก็ลบแถวอื่นออก
+              <p
+                :if={size_hint(category_name(@form, @categories), brewed?(@form))}
+                id="item-size-hint"
+                class="text-[13px] leading-normal text-muted"
+              >
+                {size_hint(category_name(@form, @categories), brewed?(@form))}
               </p>
             </div>
 
@@ -542,6 +619,9 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 <span class="text-[14px] font-semibold">ตัวเลือกตอนสั่ง</span>
                 <span class="text-[13px] text-muted">สิ่งที่พนักงานต้องถามลูกค้า แตะเพื่อแก้</span>
               </div>
+              <UI.hint :if={brewed?(@form) and @attached_ids == []} id="item-brewed-hint">
+                น้ำชงไม่มีตัวเลือก · ชงสูตรเดียว · หน้ารับออเดอร์แตะขนาดแล้วเพิ่มเลย
+              </UI.hint>
               <div id="item-groups" class="flex flex-col gap-2.5">
                 <.option_group_row
                   :for={group <- attached_groups(assigns)}
@@ -553,7 +633,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 />
               </div>
               <.link
-                :if={@attached_ids == []}
+                :if={@attached_ids == [] and not brewed?(@form)}
                 id="add-group"
                 patch={"#{@base_path}?group=pick"}
                 class="rounded-lg border-[1.5px] border-dashed border-line-dashed bg-surface p-3.5 text-center text-[14px] text-muted transition-colors hover:bg-white"
@@ -561,7 +641,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 ไม่มี · <span class="font-semibold text-primary underline">+ เพิ่มตัวเลือก</span>
               </.link>
               <UI.button
-                :if={@attached_ids != []}
+                :if={@attached_ids != [] or brewed?(@form)}
                 id="add-group"
                 variant={:dashed}
                 block
@@ -576,10 +656,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
               field={@form[:print_to_kitchen]}
               title="พิมพ์ลงใบครัว"
               subtitle={
-                if(checked?(@form[:print_to_kitchen]),
-                  do: "ปิดได้ถ้าพนักงานหน้าร้านหยิบหรือชงเอง",
-                  else: "ปิดไว้ · ไม่ขึ้นใบครัว แต่ยังขึ้นบิลและใบเสร็จ"
-                )
+                print_hint(checked?(@form[:print_to_kitchen]), category_name(@form, @categories))
               }
             />
           </div>
@@ -684,6 +761,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
   attr :field, Phoenix.HTML.FormField, required: true
   attr :title, :string, required: true
   attr :subtitle, :any, default: nil
+  attr :plain, :boolean, default: false, doc: "a plain row instead of a card"
 
   # Switch-styled checkbox inside the form (no extra events needed).
   defp switch_field(assigns) do
@@ -692,10 +770,16 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
     ~H"""
     <label
       for={@id}
-      class="flex cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-line-soft bg-surface py-3 pr-3 pl-4"
+      class={[
+        "flex cursor-pointer items-center gap-3",
+        if(@plain,
+          do: "min-h-12",
+          else: "rounded-xl border-[1.5px] border-line-soft bg-surface py-3 pr-3 pl-4"
+        )
+      ]}
     >
       <span class="flex flex-1 flex-col gap-0.5">
-        <b class="text-[16px]">{@title}</b>
+        <span class={if(@plain, do: "text-[15px]", else: "text-[16px] font-bold")}>{@title}</span>
         <small :if={@subtitle} class="text-[13px] text-muted">{@subtitle}</small>
       </span>
       <input type="hidden" name={@field.name} value="false" />
@@ -740,10 +824,10 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
       <label
         :for={{value, label} <- @options}
         class={[
-          "flex h-11 cursor-pointer items-center justify-center rounded-sm text-[17px] transition-colors duration-150",
+          "flex h-11 cursor-pointer items-center justify-center rounded-sm text-[15px] transition-colors duration-150",
           "has-focus-visible:outline-2 has-focus-visible:outline-primary",
           if(to_string(@field.value) == value,
-            do: "bg-primary font-bold text-white",
+            do: "bg-white font-bold text-primary",
             else: "text-muted hover:text-primary"
           )
         ]}
@@ -806,13 +890,29 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
       <span class="text-[14px] font-semibold">ตัวอย่าง (หน้ารับออเดอร์)</span>
       <div class="flex items-center gap-2 rounded-xl border-[1.5px] border-line-soft bg-white p-3.5">
         <span class="min-w-0 flex-1 text-[15px] font-semibold">{@preview.name}</span>
-        <span
-          :for={v <- @preview.variants}
-          class="flex h-11 min-w-16 flex-none flex-col items-center justify-center rounded-md border-[1.5px] border-line bg-surface px-2 leading-tight"
+        <button
+          :for={{v, i} <- Enum.with_index(@preview.variants)}
+          id={"item-preview-variant-#{i}"}
+          type="button"
+          phx-click="preview_variant"
+          phx-value-index={i}
+          aria-pressed={to_string(i == @preview.variant)}
+          class={[
+            "flex h-11 min-w-16 flex-none cursor-pointer flex-col items-center justify-center rounded-md border-[1.5px] px-2 leading-tight transition active:scale-95",
+            if(i == @preview.variant,
+              do: "border-primary bg-primary text-white",
+              else: "border-line bg-surface"
+            )
+          ]}
         >
-          <small :if={v.name != to_string(v.price)} class="text-[11px] text-muted">{v.name}</small>
+          <small
+            :if={v.name != to_string(v.price)}
+            class={["text-[11px]", if(i == @preview.variant, do: "text-white", else: "text-muted")]}
+          >
+            {v.name}
+          </small>
           <b class="text-[17px]">{v.price}</b>
-        </span>
+        </button>
       </div>
       <p class="text-[13px] leading-normal text-muted">
         มีหลายขนาดแต่ไม่มีตัวเลือก จะแสดงเป็นปุ่มราคาแบบนี้เอง แตะทีเดียวก็เพิ่ม
@@ -832,7 +932,13 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           label="ขนาด"
           chips={
             for {v, i} <- Enum.with_index(@preview.variants) do
-              {variant_chip(v, @preview.variants), i == 0}
+              %{
+                id: "item-preview-variant-#{i}",
+                text: variant_chip(v, @preview.variants),
+                selected: i == @preview.variant,
+                click: "preview_variant",
+                values: %{"phx-value-index" => i}
+              }
             end
           }
         />
@@ -840,8 +946,14 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           :for={group <- @preview.groups}
           label={if(group.multi, do: "#{group.name} · เลือกได้หลายอย่าง", else: group.name)}
           chips={
-            for {o, i} <- Enum.with_index(group.options) do
-              {option_chip(o), group.required and not group.multi and i == 0}
+            for o <- group.options do
+              %{
+                id: "item-preview-option-#{group.id}-#{o.id}",
+                text: option_chip(o),
+                selected: MapSet.member?(Map.get(@preview.chosen, group.id, MapSet.new()), o.id),
+                click: "preview_option",
+                values: %{"phx-value-group" => group.id, "phx-value-option" => o.id}
+              }
             end
           }
         />
@@ -864,15 +976,23 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
     <div class="flex flex-col gap-1.5">
       <span class="text-[13px] text-muted">{@label}</span>
       <div class="flex flex-wrap gap-1.5">
-        <span
-          :for={{text, selected} <- @chips}
+        <button
+          :for={chip <- @chips}
+          id={chip.id}
+          type="button"
+          phx-click={chip.click}
+          aria-pressed={to_string(chip.selected)}
           class={[
-            "rounded-full px-3 py-1.5 text-[14px]",
-            if(selected, do: "bg-primary text-white", else: "border border-line")
+            "cursor-pointer rounded-full border px-3 py-1.5 text-[14px] transition active:scale-95",
+            if(chip.selected,
+              do: "border-primary bg-primary text-white",
+              else: "border-line bg-white hover:border-primary"
+            )
           ]}
+          {chip.values}
         >
-          {text}
-        </span>
+          {chip.text}
+        </button>
       </div>
     </div>
     """
@@ -887,13 +1007,27 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
       |> Enum.map(&%{name: blank_to(&1.name, "–"), price: &1.price || 0})
 
     groups = attached_groups(assigns)
+    picks = assigns.preview_picks
+    # Sizes can be removed while the preview has one picked.
+    variant = min(picks.variant, max(length(variants) - 1, 0))
+    chosen = picks.options
+
+    extras =
+      for group <- groups,
+          option <- group.options,
+          MapSet.member?(Map.get(chosen, group.id, MapSet.new()), option.id),
+          reduce: 0 do
+        sum -> sum + Option.delta(option, variant)
+      end
 
     %{
       style: if(groups == [] and length(variants) > 1, do: :price_buttons, else: :full),
       name: blank_to(item.name, "ชื่อเมนู"),
       variants: variants,
+      variant: variant,
       groups: groups,
-      price: (List.first(variants) || %{price: 0}).price
+      chosen: chosen,
+      price: (Enum.at(variants, variant) || %{price: 0}).price + extras
     }
   end
 
@@ -933,6 +1067,37 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
     id = to_string(form[:category_id].value)
     Enum.any?(categories, &(to_string(&1.id) == id and &1.name == @drinks))
   end
+
+  defp category_name(form, categories) do
+    id = to_string(form[:category_id].value)
+    Enum.find_value(categories, &(to_string(&1.id) == id && &1.name))
+  end
+
+  defp brewed?(form), do: form[:drink_group].value == "น้ำชง"
+
+  defp category_hint(@extras), do: "หมวดเพิ่มเติมไม่มีชุดตัวเลือกตั้งต้น"
+  defp category_hint(_name), do: nil
+
+  defp size_title(@ice_cream), do: "ราคาคิดตามจำนวนลูก"
+  defp size_title(_name), do: "ขนาดและราคา"
+
+  defp add_size_label(@ice_cream), do: "+ เพิ่มราคาแบบอื่น"
+  defp add_size_label(_name), do: "+ เพิ่มขนาด"
+
+  defp size_hint(@extras, _brewed?), do: "ชื่อขนาดจะเป็นราคาก็ได้ หรือเป็น เล็ก/กลาง/ใหญ่ ก็ได้"
+  defp size_hint(@snacks, _brewed?), do: "มีราคาเดียวก็ลบแถวที่ 2 ออก"
+  defp size_hint(@ice_cream, _brewed?), do: "ถ้วยละกี่ลูกก็ได้ · 3 ลูก = 30 บาท"
+  defp size_hint(@drinks, true), do: "น้ำอัดลมใช้ขนาดเป็น กระป๋อง / ขวดแก้ว / แก้วใหญ่ แทน"
+  defp size_hint(_name, _brewed?), do: nil
+
+  defp print_hint(true, @drinks), do: "ปิดได้ถ้าพนักงานหน้าร้านชงเอง"
+  defp print_hint(true, _name), do: "ปิดได้ถ้าพนักงานหน้าร้านหยิบหรือชงเอง"
+  defp print_hint(false, @snacks), do: "ปิดไว้ หยิบจากชั้นหน้าร้าน"
+  defp print_hint(false, @ice_cream), do: "ปิดไว้ ตักที่ตู้หน้าร้าน"
+  defp print_hint(false, _name), do: "ปิดไว้ · ไม่ขึ้นใบครัว แต่ยังขึ้นบิลและใบเสร็จ"
+
+  defp max_select_label(value) when value in [nil, ""], do: "ไม่จำกัด"
+  defp max_select_label(value), do: to_string(value)
 
   defp multi?(form), do: checked?(form[:multi])
 

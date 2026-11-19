@@ -37,6 +37,7 @@ defmodule SanehRoiRosWeb.TableTile do
   attr :id, :string, default: nil
   attr :number, :any, required: true
   attr :queues, :list, default: [], doc: "queue numbers of every sent round"
+  attr :fresh, :boolean, default: false, doc: "just sent to the kitchen (เพิ่งส่งครัว)"
   attr :class, :any, default: nil
   attr :rest, :global, include: ~w(href navigate patch disabled)
 
@@ -52,35 +53,38 @@ defmodule SanehRoiRosWeb.TableTile do
     <.link
       :if={@link?}
       id={@id}
-      class={tile_class(@busy, @class)}
+      class={tile_class(@busy, @fresh, @class)}
       data-busy={@busy}
+      data-fresh={@fresh}
       aria-label={tile_label(@number, @busy)}
       {@rest}
     >
-      <.table_tile_content number={@number} queues={@queues} busy={@busy} />
+      <.table_tile_content number={@number} queues={@queues} busy={@busy} fresh={@fresh} />
     </.link>
     <button
       :if={!@link?}
       id={@id}
       type="button"
-      class={tile_class(@busy, @class)}
+      class={tile_class(@busy, @fresh, @class)}
       data-busy={@busy}
+      data-fresh={@fresh}
       aria-label={tile_label(@number, @busy)}
       {@rest}
     >
-      <.table_tile_content number={@number} queues={@queues} busy={@busy} />
+      <.table_tile_content number={@number} queues={@queues} busy={@busy} fresh={@fresh} />
     </button>
     """
   end
 
-  defp tile_class(busy, extra) do
+  defp tile_class(busy, fresh, extra) do
     [
       "relative flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] p-1.5",
       "transition-transform duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45",
-      if(busy,
-        do: "border-wait-line bg-wait text-wait-ink",
-        else: "border-line bg-surface text-primary hover:bg-white"
-      ),
+      cond do
+        fresh -> "border-[3px] border-primary bg-wait text-wait-ink ring-4 ring-primary-tint"
+        busy -> "border-wait-line bg-wait text-wait-ink"
+        true -> "border-line bg-surface text-primary hover:bg-white"
+      end,
       extra
     ]
   end
@@ -91,6 +95,7 @@ defmodule SanehRoiRosWeb.TableTile do
   attr :number, :any, required: true
   attr :queues, :list, required: true
   attr :busy, :boolean, required: true
+  attr :fresh, :boolean, default: false
 
   defp table_tile_content(assigns) do
     ~H"""
@@ -103,7 +108,11 @@ defmodule SanehRoiRosWeb.TableTile do
     </span>
     <span class="text-[26px] leading-none font-bold">{@number}</span>
     <span class={["text-[12.5px] font-semibold", !@busy && "text-muted"]}>
-      {if @busy, do: "มีลูกค้า", else: "ว่าง"}
+      {cond do
+        @fresh -> "เพิ่งส่งครัว"
+        @busy -> "มีลูกค้า"
+        true -> "ว่าง"
+      end}
     </span>
     """
   end

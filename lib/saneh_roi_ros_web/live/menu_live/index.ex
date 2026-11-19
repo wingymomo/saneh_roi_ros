@@ -269,7 +269,7 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
         <span class="flex min-w-0 flex-1 flex-col leading-[1.3]">
           <span class="flex flex-wrap items-center gap-1.5 text-[16px] font-bold">
             {@item.name}
-            <.menu_tag :if={@sold_out} kind={:soldout} />
+            <UI.tag :if={@sold_out} variant={:accent}>หมด</UI.tag>
           </span>
           <span class="truncate text-[13px] text-muted">{item_subtitle(@item)}</span>
         </span>

@@ -214,4 +214,64 @@ defmodule SanehRoiRosWeb.MenuLiveTest do
       assert has_element?(view, "#group-shared-hint", "2 เมนู")
     end
   end
+
+  describe "design details" do
+    test "เลือกได้สูงสุด steps from no limit and back", %{conn: conn} do
+      {:ok, view, _html} = live(conn, ~p"/menu/new?group=new")
+
+      view |> form("#group-form", group: %{multi: "true"}) |> render_change()
+      assert has_element?(view, "#group-max-value", "ไม่จำกัด")
+
+      view |> form("#group-form") |> render_change(%{"group" => %{"max_select_step" => "1"}})
+      assert has_element?(view, "#group-max-value", "1")
+
+      view |> form("#group-form") |> render_change(%{"group" => %{"max_select_step" => "-1"}})
+      assert has_element?(view, "#group-max-value", "ไม่จำกัด")
+    end
+
+    test "brewed drinks explain why they have no options", %{conn: conn} = ctx do
+      {:ok, view, _html} = live(conn, ~p"/menu/new?#{[category: ctx.drinks.id]}")
+      refute has_element?(view, "#item-brewed-hint")
+
+      view
+      |> form("#item-form", item: %{drink_group: "น้ำชง"})
+      |> render_change()
+
+      assert has_element?(view, "#item-brewed-hint", "ชงสูตรเดียว")
+      assert has_element?(view, "#item-size-hint", "น้ำอัดลม")
+      assert has_element?(view, "button#add-group, a#add-group", "+ เพิ่มตัวเลือก")
+    end
+
+    test "the preview can be tapped and its price follows the picks", %{conn: conn} = ctx do
+      meat =
+        option_group_fixture(%{
+          "name" => "เนื้อสัตว์",
+          "options" => %{
+            "0" => %{"name" => "หมูตุ๋น", "price_text" => ""},
+            "1" => %{"name" => "ทะเล", "price_text" => "40 / 70"}
+          }
+        })
+
+      item = item_fixture(category_id: ctx.noodles.id, option_group_ids: [meat.id])
+      [_pork, seafood] = meat.options
+
+      {:ok, view, _html} = live(conn, ~p"/menu/#{item.id}/edit")
+      assert has_element?(view, "#item-preview-price", "50")
+
+      view |> element("#item-preview-option-#{meat.id}-#{seafood.id}") |> render_click()
+
+      assert has_element?(
+               view,
+               "#item-preview-option-#{meat.id}-#{seafood.id}[aria-pressed=true]"
+             )
+
+      assert has_element?(view, "#item-preview-price", "90")
+
+      view |> element("#item-preview-variant-1") |> render_click()
+      assert has_element?(view, "#item-preview-price", "130")
+
+      view |> element("#item-preview-option-#{meat.id}-#{seafood.id}") |> render_click()
+      assert has_element?(view, "#item-preview-price", "60")
+    end
+  end
 end
