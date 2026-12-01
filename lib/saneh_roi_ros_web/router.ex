@@ -26,6 +26,7 @@ defmodule SanehRoiRosWeb.Router do
       ] do
       live "/", OrderLive.Tables, :index
       live "/tables/:number", OrderLive.Summary, :show
+      live "/tables/:number/pay", OrderLive.Pay, :pay
       live "/tables/:number/menu", OrderLive.Menu, :menu
       live "/tables/:number/menu/:item_id", OrderLive.Menu, :item
       live "/tables/:number/lines/:line_id/edit", OrderLive.Menu, :edit_line

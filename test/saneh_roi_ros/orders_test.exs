@@ -182,4 +182,103 @@ defmodule SanehRoiRos.OrdersTest do
       assert Repo.get!(OrderItem, line.id).quantity == 1
     end
   end
+
+  describe "paying" do
+    # 50 + 60, sent in two rounds.
+    defp sent_order(ctx) do
+      {:ok, _} = Orders.add_line(ctx.table, ctx.item, ctx.regular.id, picks(ctx))
+      {:ok, _} = Orders.send_to_kitchen(ctx.table, @today)
+      {:ok, _} = Orders.add_line(ctx.table, ctx.item, ctx.special.id, picks(ctx))
+      {:ok, _} = Orders.send_to_kitchen(ctx.table, @today)
+      Orders.get_open_order(ctx.table)
+    end
+
+    test "cash closes the order with what was charged and handed over", ctx do
+      order = sent_order(ctx)
+      assert Orders.total(order.items) == 110
+
+      assert {:ok, paid} = Orders.pay(ctx.table, %{method: :cash, total: 110, received: 500})
+
+      assert paid.id == order.id
+      assert paid.status == "paid"
+      assert paid.payment_method == :cash
+      assert paid.paid_total == 110
+      assert paid.received == 500
+      assert %DateTime{} = paid.paid_at
+    end
+
+    test "a transfer keeps no received amount", ctx do
+      sent_order(ctx)
+
+      assert {:ok, paid} =
+               Orders.pay(ctx.table, %{method: :promptpay, total: 110, received: 999})
+
+      assert paid.payment_method == :promptpay
+      assert paid.received == nil
+    end
+
+    test "the table is free and takes a new order afterwards", ctx do
+      sent_order(ctx)
+      {:ok, _} = Orders.pay(ctx.table, %{method: :cash, total: 110, received: 110})
+
+      assert Orders.get_open_order(ctx.table) == nil
+      assert Map.new(Orders.floor_plan(), &{&1.number, &1.queues})[1] == []
+
+      {:ok, line} = Orders.add_line(ctx.table, ctx.item, ctx.regular.id, picks(ctx))
+      assert Orders.get_open_order(ctx.table).id == line.order_id
+      assert Orders.get_open_order(ctx.table).items |> length() == 1
+    end
+
+    test "tells every screen", ctx do
+      sent_order(ctx)
+      Orders.subscribe()
+
+      {:ok, _} = Orders.pay(ctx.table, %{method: :promptpay, total: 110})
+
+      assert_receive :orders_changed
+    end
+
+    test "unsent lines block paying", ctx do
+      sent_order(ctx)
+      {:ok, _} = Orders.add_line(ctx.table, ctx.item, ctx.regular.id, picks(ctx))
+
+      assert {:error, :unsent_lines} =
+               Orders.pay(ctx.table, %{method: :cash, total: 160, received: 200})
+
+      assert {:error, :unsent_lines} =
+               Orders.pay(ctx.table, %{method: :cash, total: 110, received: 200})
+
+      assert Orders.get_open_order(ctx.table).status == "open"
+    end
+
+    test "an order never sent to the kitchen cannot be paid", ctx do
+      {:ok, _} = Orders.add_line(ctx.table, ctx.item, ctx.regular.id, picks(ctx))
+
+      assert {:error, :nothing_sent} = Orders.pay(ctx.table, %{method: :promptpay, total: 50})
+    end
+
+    test "a stale total is refused", ctx do
+      sent_order(ctx)
+
+      assert {:error, :total_changed} = Orders.pay(ctx.table, %{method: :promptpay, total: 50})
+    end
+
+    test "cash must cover the bill", ctx do
+      sent_order(ctx)
+
+      assert {:error, :not_enough} =
+               Orders.pay(ctx.table, %{method: :cash, total: 110, received: 100})
+
+      assert {:error, :not_enough} = Orders.pay(ctx.table, %{method: :cash, total: 110})
+    end
+
+    test "paying twice closes once and does not notify again", ctx do
+      sent_order(ctx)
+      {:ok, _} = Orders.pay(ctx.table, %{method: :promptpay, total: 110})
+      Orders.subscribe()
+
+      assert {:error, :no_order} = Orders.pay(ctx.table, %{method: :promptpay, total: 110})
+      refute_receive :orders_changed, 50
+    end
+  end
 end
