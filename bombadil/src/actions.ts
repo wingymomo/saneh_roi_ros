@@ -94,6 +94,16 @@ const typeNegativePrice = actions((): ActionTemplate[] => {
   return [{ TypeText: { text: { Regexp: "-[0-9]{1,3}" } } }];
 });
 
+// The cash box on the bill is type="text"; type amounts (and some junk).
+const typeCash = actions((): ActionTemplate[] => {
+  if (page.current.active?.name !== "cash[received]") return [];
+  return [
+    { TypeText: { text: { Regexp: "[1-9][0-9]{0,3}" } } },
+    { TypeText: { text: { Regexp: "(-5|0|1,000|abc)" } } },
+    { PressKey: { code: 8 } },
+  ];
+});
+
 const clearField = registerCustomAction(
   "clearField",
   async (document: Document) => {
@@ -230,6 +240,18 @@ const runCrossCheck = registerCustomAction(
           ? []
           : [`bar ${barCount} items / ${barTotal} บาท, summary ${count} items / ${total} บาท`],
       );
+    } else if (table && /^\/tables\/\d+\/pay$/.test(path) && on("bill")) {
+      // The bill ↔ the summary's total of every sent round.
+      const other = await fetchPage(`/tables/${table}`);
+      if (!other) return;
+      const summaryTotal = int(text(other.querySelector('#summary-footer [data-role="total"]')));
+      const billTotal = int(text(document.getElementById("bill-total")));
+      report(
+        "billMatchesSummary",
+        summaryTotal === billTotal
+          ? []
+          : [`table ${table}: bill ${billTotal} บาท, summary ${summaryTotal} บาท`],
+      );
     } else if (table && /^\/tables\/\d+$/.test(path) && on("order-summary")) {
       // Summary ↔ the table's tile on the table plan. Both are read now, so
       // a table freed by payment is fine as long as both agree.
@@ -251,7 +273,7 @@ const runCrossCheck = registerCustomAction(
 const crossChecks = actions((): ActionTemplate[] => {
   const { path, menuSearching } = page.current;
   const applies =
-    (path === "/menu" && !menuSearching) || /^\/tables\/\d+(\/menu)?$/.test(path);
+    (path === "/menu" && !menuSearching) || /^\/tables\/\d+(\/menu|\/pay)?$/.test(path);
   return applies ? [runCrossCheck()] : [];
 });
 
@@ -263,6 +285,11 @@ export const soldOutReachesOrderMenu = always(
 /** The order bar's count and total are the summary's unsent lines. */
 export const orderBarMatchesSummary = always(
   () => crossCheck.current?.check !== "orderBarMatchesSummary" || crossCheck.current.ok,
+);
+
+/** The bill charges what the summary totals. */
+export const billMatchesSummary = always(
+  () => crossCheck.current?.check !== "billMatchesSummary" || crossCheck.current.ok,
 );
 
 /** A table's tile is busy exactly when its summary has sent rounds. */
@@ -284,6 +311,7 @@ export const appActions = weighted([
   [25, inputs],
   [25, typeSearch],
   [5, typeNegativePrice],
+  [25, typeCash],
   [5, clearFocusedField],
   [6, invalidSubmits],
   [15, crossChecks],

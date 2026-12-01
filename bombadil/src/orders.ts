@@ -1,8 +1,8 @@
-// Ordering: table plan (/), summary (/tables/:n), menu (/tables/:n/menu) and
-// the item / edit-line sheet.
+// Ordering: table plan (/), summary (/tables/:n), menu (/tables/:n/menu),
+// the item / edit-line sheet and the bill (/tables/:n/pay).
 //
-// A table becomes free again once it is paid (the payment page is built
-// elsewhere), so nothing here assumes a busy table stays busy.
+// Paying closes the order and frees the table, so nothing here assumes a busy
+// table stays busy or a sent round stays on the summary.
 import { always } from "@antithesishq/bombadil";
 import { extract } from "@antithesishq/bombadil/browser";
 import { int, sum, summaryDrafts, summarySentTotals, text } from "./dom.ts";
@@ -69,6 +69,14 @@ const summary = extract((state) => {
     rounds: d.querySelectorAll("#sent-rounds > article").length,
     footerTotal: int(text(d.querySelector('#summary-footer [data-role="total"]'))),
     send: d.getElementById("send-to-kitchen") !== null,
+    // คิดเงิน: a link to the bill, or a disabled button that explains why not.
+    pay: (() => {
+      const el = d.getElementById("pay-start");
+      if (!el) return "none";
+      return el.tagName === "A" && el.getAttribute("aria-disabled") !== "true"
+        ? "open"
+        : "blocked";
+    })(),
     empty: d.getElementById("order-empty") !== null,
   };
 });
@@ -90,6 +98,18 @@ export const draftLinesHavePositiveQuantity = always(() =>
     (l) => l.quantity !== null && l.quantity >= 1,
   ),
 );
+
+/**
+ * คิดเงิน opens the bill only once everything is sent; with unsent lines it
+ * is shown blocked, and with nothing sent it is not shown.
+ */
+export const payOnlyWhenAllSent = always(() => {
+  const s = summary.current;
+  if (!s) return true;
+  const expected =
+    s.rounds === 0 ? "none" : s.drafts.length === 0 ? "open" : "blocked";
+  return s.pay === expected;
+});
 
 /** "ส่งเข้าครัว" shows exactly when there is something unsent. */
 export const sendButtonOnlyWithDrafts = always(() => {
@@ -236,4 +256,53 @@ export const itemPriceNeverNegative = always(() => {
   if (!label || label.startsWith("เลือก")) return true;
   const price = int(label);
   return price !== null && price >= 0;
+});
+
+// ---------------------------------------------------------------- bill
+
+const bill = extract((state) => {
+  const d = state.document;
+  if (!/^\/tables\/\d+\/pay$/.test(state.window.location.pathname)) return null;
+  if (!d.getElementById("bill")) return null;
+  const close = d.getElementById("pay-close") as HTMLButtonElement | null;
+  const cash = d.getElementById("cash-panel");
+  const received = (
+    d.querySelector('#cash-form input[name="cash[received]"]') as HTMLInputElement | null
+  )?.value;
+  return {
+    lines: Array.from(d.querySelectorAll("#bill-lines > [id] > span:last-child")).map(
+      (el) => int(text(el)),
+    ),
+    total: int(text(d.getElementById("bill-total"))),
+    closeEnabled: close !== null && !close.disabled,
+    cash: cash
+      ? {
+          // What the server last accepted is reflected in ยังขาด / ทอน.
+          short: text(d.querySelector("#cash-change > span")) === "ยังขาด",
+          change: text(d.querySelector("#cash-change > b")),
+          typed: received ?? "",
+        }
+      : null,
+  };
+});
+
+/** The bill total is the sum of its lines and never negative. */
+export const billTotalIsSumOfLines = always(() => {
+  const b = bill.current;
+  if (!b) return true;
+  return (
+    b.lines.every((t) => t !== null && t >= 0) &&
+    b.total !== null &&
+    b.total === sum(b.lines as number[])
+  );
+});
+
+/**
+ * Cash: the table can only be closed once enough money is entered — never
+ * while the bill shows ยังขาด or no amount ("–").
+ */
+export const closeNeedsEnoughCash = always(() => {
+  const c = bill.current?.cash;
+  if (!c || !bill.current!.closeEnabled) return true;
+  return !c.short && !c.change.startsWith("–");
 });

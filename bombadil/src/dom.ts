@@ -1,10 +1,11 @@
 // Pure helpers shared by the extractors and custom actions. Extractors run
 // inside the page, so these must only use the DOM they are given.
 
-/** Paths this app serves (everything except the payment page, owned elsewhere). */
+/** Paths this app serves; anywhere else Bombadil only goes back. */
 const OWNED_PATHS = [
   /^\/$/,
   /^\/tables\/\d+$/,
+  /^\/tables\/\d+\/pay$/,
   /^\/tables\/\d+\/menu(\/\d+)?$/,
   /^\/tables\/\d+\/lines\/\d+\/edit$/,
   /^\/menu$/,
