@@ -11,6 +11,9 @@ defmodule SanehRoiRosWeb.Endpoint do
     same_site: "Lax"
   ]
 
+  @doc "The session cookie options (browser tests use them to sign a session)."
+  def session_options, do: @session_options
+
   if Application.compile_env(:saneh_roi_ros, :sql_sandbox, false) do
     plug Phoenix.Ecto.SQL.Sandbox
   end
