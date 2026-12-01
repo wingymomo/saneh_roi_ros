@@ -53,7 +53,7 @@ Promptpay.generate_payload("000-000-0000", amount: 4.22)
 
 To show it to a payer, render the payload as a Thai QR Payment code — an SVG
 with the "Thai QR Payment" banner on top, the PromptPay logo below it, and the
-Thai QR icon at the center of the QR code:
+QR code below that, with nothing drawn over its middle:
 
 ```elixir
 "0801234567"
@@ -62,8 +62,8 @@ Thai QR icon at the center of the QR code:
 #=> "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=..."
 ```
 
-The code uses the highest error correction level, so it still scans with the
-icon covering its middle. The marks are the public domain copies from
+The code uses the highest error correction level. The marks are the public
+domain copies from
 Wikimedia Commons ([Thai QR Logo](https://commons.wikimedia.org/wiki/File:Thai_QR_Logo.svg),
 [PromptPay logo](https://commons.wikimedia.org/wiki/File:PromptPay-logo.png)).
 

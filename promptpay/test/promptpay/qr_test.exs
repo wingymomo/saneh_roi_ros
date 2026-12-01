@@ -22,11 +22,18 @@ defmodule Promptpay.QRTest do
     assert height > width
   end
 
-  test "carries the Thai QR Payment banner and the Thai QR icon" do
+  test "carries the Thai QR Payment banner" do
     svg = Promptpay.QR.svg(@payload)
 
     assert svg =~ ~s(fill="#0e3d67")
     assert svg =~ ~s(fill="#00a796")
+  end
+
+  test "leaves the middle of the code plain, with no icon over it" do
+    svg = Promptpay.QR.svg(@payload)
+
+    # The code's modules are the last thing drawn: nothing covers them.
+    assert svg =~ ~r{<path fill="#000" [^>]*/></svg>$}
   end
 
   test "differs for different payloads" do
