@@ -1,7 +1,8 @@
 defmodule SanehRoiRosWeb.OrderLive.Tables do
   @moduledoc """
   รับออเดอร์ (0, 0-t1): the table plan, the app's home page. Right after an
-  order is sent, the table is highlighted and a banner shows its queue number.
+  order is sent, the table is highlighted and a banner shows its queue number;
+  right after a table pays, a banner says it is closed and free.
   """
   use SanehRoiRosWeb, :live_view
 
@@ -18,6 +19,7 @@ defmodule SanehRoiRosWeb.OrderLive.Tables do
      socket
      |> assign(:page_title, "รับออเดอร์")
      |> assign_sent()
+     |> assign_paid()
      |> load_tables()}
   end
 
@@ -31,6 +33,30 @@ defmodule SanehRoiRosWeb.OrderLive.Tables do
         if connected?(socket), do: Process.send_after(self(), :clear_sent, @banner_ms)
         socket |> clear_flash(:sent) |> assign(:sent, sent)
     end
+  end
+
+  # The pay page passes "<table>:<total>" after closing a table.
+  defp assign_paid(socket) do
+    case parse_paid(Phoenix.Flash.get(socket.assigns.flash, :paid)) do
+      nil ->
+        assign(socket, :paid, nil)
+
+      # Kept until the connected mount, which starts the timer that hides it.
+      paid ->
+        if connected?(socket) do
+          Process.send_after(self(), :clear_paid, @banner_ms)
+          socket |> clear_flash(:paid) |> assign(:paid, paid)
+        else
+          assign(socket, :paid, paid)
+        end
+    end
+  end
+
+  defp parse_paid(nil), do: nil
+
+  defp parse_paid(value) do
+    [table, total] = String.split(value, ":")
+    %{table: String.to_integer(table), total: String.to_integer(total)}
   end
 
   defp parse_sent(nil), do: nil
@@ -57,6 +83,8 @@ defmodule SanehRoiRosWeb.OrderLive.Tables do
 
   @impl true
   def handle_info(:orders_changed, socket), do: {:noreply, load_tables(socket)}
+
+  def handle_info(:clear_paid, socket), do: {:noreply, assign(socket, :paid, nil)}
 
   def handle_info(:clear_sent, socket) do
     {:noreply, socket |> assign(:sent, nil) |> load_tables()}
@@ -130,6 +158,21 @@ defmodule SanehRoiRosWeb.OrderLive.Tables do
           <span class="text-[14px] text-primary-tint">คิว #{@sent.queue}</span>
         </span>
         <b class="flex-none text-[26px]">#{@sent.queue}</b>
+      </div>
+
+      <div
+        :if={@paid && !@sent}
+        id="paid-banner"
+        role="status"
+        class="fixed inset-x-3 bottom-[84px] z-30 mx-auto flex min-h-16 max-w-[366px] items-center gap-3 rounded-xl bg-primary px-4 py-2.5 text-white shadow-bar md:bottom-6 md:left-28 lg:left-60"
+      >
+        <span class="flex size-9 flex-none items-center justify-center rounded-full bg-primary-tint text-primary">
+          <.icon name="hero-banknotes" class="size-[22px]" />
+        </span>
+        <span class="flex flex-1 flex-col leading-[1.3]">
+          <b class="text-[16px]">ปิดโต๊ะ {@paid.table} แล้ว · โต๊ะว่าง</b>
+          <span class="text-[14px] text-primary-tint">รับเงิน {SanehRoiRosUI.baht(@paid.total)}</span>
+        </span>
       </div>
 
       <.main_nav current={:orders} role={@current_role} />

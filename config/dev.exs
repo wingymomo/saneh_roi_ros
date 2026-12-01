@@ -54,6 +54,11 @@ config :saneh_roi_ros, SanehRoiRosWeb.Endpoint,
 # different ports.
 
 # Enable dev routes for dashboard and mailbox
+# A stand-in PromptPay id so the payment QR shows up locally. Real shops set
+# PROMPTPAY=id:... or PROMPTPAY=qr:... instead (see config/runtime.exs).
+# Scanning this stand-in pays nobody in particular.
+config :saneh_roi_ros, promptpay: {:id, "000-000-0000"}
+
 config :saneh_roi_ros, dev_routes: true, ui_gallery: true
 
 # Do not include metadata nor timestamps in development logs

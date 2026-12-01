@@ -7,6 +7,8 @@ defmodule SanehRoiRos.Application do
 
   @impl true
   def start(_type, _args) do
+    SanehRoiRos.Payments.warn_if_invalid()
+
     children = [
       SanehRoiRosWeb.Telemetry,
       SanehRoiRos.Repo,

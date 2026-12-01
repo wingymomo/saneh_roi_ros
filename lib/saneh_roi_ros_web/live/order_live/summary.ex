@@ -10,6 +10,7 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
   alias SanehRoiRosWeb.Toast
 
   @shop_utc_offset 7 * 60 * 60
+  @pay_blocked "มีรายการยังไม่ส่งครัว · ส่งครัวหรือลบก่อนคิดเงิน"
 
   @impl true
   def mount(%{"number" => number}, _session, socket) do
@@ -20,7 +21,18 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
      socket
      |> assign(:page_title, "สรุปออเดอร์ โต๊ะ #{table.number}")
      |> assign(:table, table)
+     |> pay_blocked_toast()
      |> load_order()}
+  end
+
+  # The pay page sends a table with unsent lines back here.
+  defp pay_blocked_toast(socket) do
+    # Read once connected, so the flash outlives the first, static render.
+    if connected?(socket) and Phoenix.Flash.get(socket.assigns.flash, :pay_blocked) do
+      socket |> clear_flash(:pay_blocked) |> Toast.put(@pay_blocked)
+    else
+      socket
+    end
   end
 
   defp load_order(socket) do
@@ -90,8 +102,8 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
     {:noreply, push_navigate(socket, to: ~p"/")}
   end
 
-  def handle_event("soon", %{"feature" => feature}, socket) do
-    {:noreply, Toast.put(socket, "#{feature} ยังไม่เปิดใช้งาน")}
+  def handle_event("pay_blocked", _params, socket) do
+    {:noreply, Toast.put(socket, @pay_blocked)}
   end
 
   @impl true
@@ -182,13 +194,20 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
             inner_class={column()}
           >
             <div class="flex gap-2.5">
+              <.link
+                :if={@round_count > 0 and @draft_lines == 0}
+                id="pay-start"
+                navigate={~p"/tables/#{@table.number}/pay"}
+                class="flex h-14 flex-1 items-center justify-center rounded-lg border-[1.5px] border-primary bg-surface text-[16px] font-bold transition-colors hover:bg-white"
+              >
+                คิดเงิน
+              </.link>
               <button
-                :if={@round_count > 0}
+                :if={@round_count > 0 and @draft_lines > 0}
                 id="pay-start"
                 type="button"
                 aria-disabled="true"
-                phx-click="soon"
-                phx-value-feature="คิดเงิน"
+                phx-click="pay_blocked"
                 class="h-14 flex-1 cursor-pointer rounded-lg border-[1.5px] border-primary bg-surface text-[16px] font-bold opacity-55"
               >
                 คิดเงิน
