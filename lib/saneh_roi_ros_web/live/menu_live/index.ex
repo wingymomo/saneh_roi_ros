@@ -63,6 +63,7 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
 
     socket
     |> assign(:item_count, length(items))
+    |> assign(:item_ids, MapSet.new(items, & &1.id))
     |> assign(:status, Menu.status_counts(socket.assigns.today))
     |> stream(:items, items, reset: true)
   end
@@ -113,12 +114,17 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
     end
   end
 
+  # The undo toast outlives a tab switch or a search, so the item may no
+  # longer be in the list: only update its row if it is.
   defp set_sold_out(socket, item, sold_out?) do
     {:ok, item} = Menu.set_sold_out(item, sold_out?, socket.assigns.today)
+    socket = assign(socket, :status, Menu.status_counts(socket.assigns.today))
 
-    socket
-    |> assign(:status, Menu.status_counts(socket.assigns.today))
-    |> stream_insert(:items, item)
+    if MapSet.member?(socket.assigns.item_ids, item.id) do
+      stream_insert(socket, :items, item)
+    else
+      socket
+    end
   end
 
   defp toast_sold_out(socket, item, true) do
