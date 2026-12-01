@@ -64,15 +64,24 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
   defp apply_action(socket, :item, %{"item_id" => id}) do
     item = Menu.get_item!(id)
 
-    if Menu.sold_out?(item, Menu.today()) do
-      socket
-      |> Toast.put("#{item.name} หมดวันนี้")
-      |> push_patch(to: menu_path(socket, item.category_id))
-    else
-      socket
-      |> assign(:line, nil)
-      |> assign(:added_ids, [])
-      |> start_line(item, first_variant_id(item), %{}, "", false)
+    cond do
+      not Menu.sold_out?(item, Menu.today()) ->
+        socket
+        |> assign(:line, nil)
+        |> assign(:added_ids, [])
+        |> start_line(item, first_variant_id(item), %{}, "", false)
+
+      # A patch on the static render becomes a redirect that drops the toast:
+      # show the item's category, and patch once connected.
+      not connected?(socket) ->
+        socket
+        |> assign(:live_action, :menu)
+        |> apply_action(:menu, %{"category" => to_string(item.category_id)})
+
+      true ->
+        socket
+        |> Toast.put("#{item.name} หมดวันนี้")
+        |> push_patch(to: menu_path(socket, item.category_id))
     end
   end
 
@@ -1220,8 +1229,15 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     """
   end
 
-  defp group_caption(%OptionGroup{options: [option]}, true, %Item{} = item, variant_id) do
-    "ละ +#{delta(option, item, variant_id)} · ไม่กด = ไม่ใส่"
+  defp group_caption(%OptionGroup{options: [option]} = group, true, %Item{} = item, variant_id) do
+    rule = if group.required, do: "ต้องใส่อย่างน้อย 1", else: "ไม่กด = ไม่ใส่"
+    "ละ +#{delta(option, item, variant_id)} · #{rule}"
+  end
+
+  # A required multi-choice group must say so: the selection tag alone reads
+  # as optional.
+  defp group_caption(%OptionGroup{multi: true, required: true}, _counted, _item, _variant_id) do
+    "ต้องเลือกอย่างน้อย 1 · เลือกได้หลายอย่าง"
   end
 
   defp group_caption(group, _counted, _item, _variant_id) do
