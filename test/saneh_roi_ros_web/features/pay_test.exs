@@ -57,6 +57,8 @@ defmodule SanehRoiRosWeb.Features.PayTest do
     session
     |> assert_has(css("#order-tables"))
     |> assert_has(css("#tables-3:not([data-busy])"))
+    |> assert_has(css("#paid-banner", text: "ปิดโต๊ะ 3 แล้ว"))
+    |> take_screenshot(name: "pay_closed_phone")
   end
 
   feature "uses the width of a desktop screen", %{session: session} do
