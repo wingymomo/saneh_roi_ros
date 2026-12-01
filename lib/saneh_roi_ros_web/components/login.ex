@@ -68,11 +68,13 @@ defmodule SanehRoiRosWeb.Login do
   attr :class, :any, default: nil
 
   def pin_dots(assigns) do
+    assigns = assign(assigns, :shown, min(assigns.filled, assigns.length))
+
     ~H"""
     <div
       id={@id}
       role="img"
-      aria-label={"ใส่รหัสแล้ว #{min(@filled, @length)} จาก #{@length} หลัก"}
+      aria-label={"ใส่รหัสแล้ว #{@shown} จาก #{@length} หลัก"}
       class={["flex justify-center gap-4", @class]}
     >
       <span
