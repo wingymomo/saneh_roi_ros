@@ -122,10 +122,13 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
   def handle_info(:orders_changed, %{assigns: %{closed?: true}} = socket), do: {:noreply, socket}
   def handle_info(:orders_changed, socket), do: {:noreply, load_order(socket)}
 
-  # Digits only, so "1,000" or "500 บาท" still read as an amount.
+  # Digits only, so "1,000" or "500 บาท" still read as an amount. Anything
+  # past @max_received is a typo, and would overflow orders.received.
+  @max_received 1_000_000
+
   defp parse_amount(text) do
     case Integer.parse(String.replace(text, ~r/\D/u, "")) do
-      {amount, ""} -> amount
+      {amount, ""} when amount <= @max_received -> amount
       _ -> nil
     end
   end

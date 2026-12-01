@@ -151,6 +151,18 @@ defmodule SanehRoiRosWeb.PayLiveTest do
       assert has_element?(view, "#pay-close[disabled]")
     end
 
+    test "an absurdly large amount is not accepted", %{conn: conn} = ctx do
+      bill_260(ctx)
+      {:ok, view, _html} = live(conn, ~p"/tables/1/pay")
+
+      # Past the orders.received integer column, it would crash the update.
+      view |> form("#cash-form", cash: %{received: "99999999999"}) |> render_change()
+
+      assert has_element?(view, "#pay-close[disabled]")
+      assert render_click(view, "close", %{}) =~ "pay-close"
+      assert Orders.get_open_order(ctx.table)
+    end
+
     test "closing frees the table on the plan", %{conn: conn} = ctx do
       bill_260(ctx)
       {:ok, plan, _html} = live(conn, ~p"/")
