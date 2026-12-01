@@ -72,6 +72,29 @@ defmodule SanehRoiRosWeb.MenuLiveTest do
       assert has_element?(view, "#items-#{item.id}-switch[aria-checked=true]")
       refute Menu.sold_out?(Menu.get_item!(item.id), Menu.today())
     end
+
+    test "undo after leaving the item's list does not put it back in the new list",
+         %{conn: conn} = ctx do
+      item = item_fixture(category_id: ctx.noodles.id, name: "น้ำตก")
+      drink = item_fixture(category_id: ctx.drinks.id, name: "ชาไทย")
+      {:ok, view, _html} = live(conn, ~p"/menu")
+
+      view |> element("#items-#{item.id}-switch") |> render_click()
+      view |> element("#menu-tabs button", "เครื่องดื่ม") |> render_click()
+      view |> element("#toast-action") |> render_click()
+
+      refute Menu.sold_out?(Menu.get_item!(item.id), Menu.today())
+      refute has_element?(view, "#items-#{item.id}")
+      assert has_element?(view, "#items-#{drink.id}")
+      assert has_element?(view, "#menu-list-title", "เครื่องดื่ม 1 เมนู")
+
+      view |> element("#items-#{drink.id}-switch") |> render_click()
+      view |> form("#menu-search", search: %{q: "น้ำตก"}) |> render_change()
+      view |> element("#toast-action") |> render_click()
+
+      refute has_element?(view, "#items-#{drink.id}")
+      assert has_element?(view, "#items-#{item.id}")
+    end
   end
 
   describe "form" do
@@ -112,6 +135,19 @@ defmodule SanehRoiRosWeb.MenuLiveTest do
 
       assert html =~ "ต้องกรอกชื่อเมนู"
       assert Menu.list_items(ctx.noodles.id) == []
+    end
+
+    test "a whitespace-only name on an existing item is an error, not a crash",
+         %{conn: conn} = ctx do
+      item = item_fixture(category_id: ctx.noodles.id, name: "น้ำใส")
+      {:ok, view, _html} = live(conn, ~p"/menu/#{item.id}/edit")
+
+      view |> form("#item-form", item: %{name: "   "}) |> render_change()
+      assert has_element?(view, "#item-form", "ต้องกรอกชื่อเมนู")
+
+      view |> form("#item-form", item: %{name: "   "}) |> render_submit()
+      assert has_element?(view, "#item-form", "ต้องกรอกชื่อเมนู")
+      assert Menu.get_item!(item.id).name == "น้ำใส"
     end
 
     test "drink group only shows for เครื่องดื่ม", %{conn: conn} = ctx do

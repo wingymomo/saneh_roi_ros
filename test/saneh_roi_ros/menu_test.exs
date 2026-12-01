@@ -36,6 +36,23 @@ defmodule SanehRoiRos.MenuTest do
       assert %{name: [_], price_variants: [_]} = errors_on(changeset)
     end
 
+    # Ecto casts a whitespace-only string to nil; trimming it used to crash.
+    test "update_item/2 rejects a whitespace-only name or size name" do
+      item = item_fixture()
+      [small, large] = item.price_variants
+
+      assert {:error, changeset} =
+               Menu.update_item(item, %{
+                 "name" => "   ",
+                 "price_variants" => %{
+                   "0" => %{"id" => small.id, "name" => " ", "price" => "50"},
+                   "1" => %{"id" => large.id, "name" => "พิเศษ", "price" => "60"}
+                 }
+               })
+
+      assert %{name: [_], price_variants: [%{name: [_]}, %{}]} = errors_on(changeset)
+    end
+
     # Clearing a field the form already had (editing an item, or the default
     # "ธรรมดา" size) sends "" → nil; trimming nil used to crash the LiveView.
     test "clearing a saved name gives a validation error, not a crash" do
@@ -169,6 +186,22 @@ defmodule SanehRoiRos.MenuTest do
                Menu.save_option_group(Menu.new_option_group(), %{"name" => "ว่าง"})
 
       assert %{options: [_]} = errors_on(changeset)
+    end
+
+    test "rejects a whitespace-only group or option name when editing" do
+      group = option_group_fixture()
+      [first, second] = group.options
+
+      assert {:error, changeset} =
+               Menu.save_option_group(group, %{
+                 "name" => "  ",
+                 "options" => %{
+                   "0" => %{"id" => first.id, "name" => " "},
+                   "1" => %{"id" => second.id, "name" => "เส้นใหญ่"}
+                 }
+               })
+
+      assert %{name: [_], options: [%{name: [_]}, %{}]} = errors_on(changeset)
     end
 
     test "max_select only applies to multi-choice groups" do

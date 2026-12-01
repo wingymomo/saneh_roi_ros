@@ -27,6 +27,13 @@ if config_env() != :test do
     http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 end
 
+# bin/bombadil runs the dev server against its own throwaway database, with no
+# asset watchers (it builds the assets once before starting).
+if config_env() == :dev and System.get_env("BOMBADIL") == "1" do
+  config :saneh_roi_ros, SanehRoiRos.Repo, database: "saneh_roi_ros_bombadil"
+  config :saneh_roi_ros, SanehRoiRosWeb.Endpoint, watchers: []
+end
+
 # Where a table's PromptPay transfer goes, as `kind:value`. Either the shop's
 # PromptPay id, or the payload text scanned from a QR it already has (a LINE
 # Pay box, for example):

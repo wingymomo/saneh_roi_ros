@@ -1,0 +1,13 @@
+{
+  "name": "saneh-roi-ros-bombadil",
+  "private": true,
+  "type": "module",
+  "description": "Bombadil property-based UI tests for saneh_roi_ros (see README.md)",
+  "devDependencies": {
+    "@antithesishq/bombadil": "0.8.0",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  }
+}
