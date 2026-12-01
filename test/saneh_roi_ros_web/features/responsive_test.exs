@@ -38,6 +38,16 @@ defmodule SanehRoiRosWeb.Features.ResponsiveTest do
         group.id => %{hd(group.options).id => 1}
       })
 
+    # table 4 has a sent order, so it can be paid
+    pay_table = Orders.get_table_by_number!(4)
+
+    {:ok, _line} =
+      Orders.add_line(pay_table, bowl, hd(bowl.price_variants).id, %{
+        group.id => %{hd(group.options).id => 1}
+      })
+
+    {:ok, _round} = Orders.send_to_kitchen(pay_table)
+
     %{bowl: bowl, noodles: noodles}
   end
 
@@ -192,6 +202,31 @@ defmodule SanehRoiRosWeb.Features.ResponsiveTest do
     session = open(session, desktop(), path, "group-editor")
     rects = checked_layout(session, desktop(), ["#group-form", "#bottom-nav"])
     assert_centred_column(rects["#group-form"], desktop(), 600)
+    assert_side_rail(rects, desktop())
+  end
+
+  feature "payment", %{session: session} do
+    selectors = ["#bill", "#pay-method", "#pay-footer"]
+
+    session = open(session, phone(), "/tables/4/pay", "pay")
+    rects = checked_layout(session, phone(), selectors)
+    assert rects["#bill"]["width"] >= 340
+    # one column: the payment method comes below the bill
+    assert rects["#pay-method"]["top"] > rects["#bill"]["bottom"]
+
+    session = open(session, desktop(), "/tables/4/pay", "pay")
+    rects = checked_layout(session, desktop(), selectors ++ ["#bottom-nav"])
+    # two columns: bill and payment side by side, in a wide centred column
+    assert rects["#pay-method"]["left"] > rects["#bill"]["right"]
+    assert rects["#bill"]["width"] >= 400
+
+    both = %{
+      "left" => rects["#bill"]["left"],
+      "right" => rects["#pay-method"]["right"],
+      "width" => rects["#pay-method"]["right"] - rects["#bill"]["left"]
+    }
+
+    assert_centred_column(both, desktop(), 900)
     assert_side_rail(rects, desktop())
   end
 end
