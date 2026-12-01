@@ -36,6 +36,39 @@ defmodule SanehRoiRos.MenuTest do
       assert %{name: [_], price_variants: [_]} = errors_on(changeset)
     end
 
+    # Clearing a field the form already had (editing an item, or the default
+    # "ธรรมดา" size) sends "" → nil; trimming nil used to crash the LiveView.
+    test "clearing a saved name gives a validation error, not a crash" do
+      item = item_fixture()
+      group = option_group_fixture()
+      [variant | _] = item.price_variants
+      [option | _] = group.options
+
+      assert %{name: [_]} = errors_on(Menu.change_item(item, %{"name" => ""}))
+
+      assert %{name: [_]} = errors_on(Menu.change_option_group(group, %{"name" => ""}))
+
+      assert %{price_variants: [%{name: [_]}, %{}]} =
+               errors_on(
+                 Menu.change_item(item, %{
+                   "price_variants" => %{
+                     "0" => %{"id" => variant.id, "name" => "", "price" => "50"},
+                     "1" => %{"id" => Enum.at(item.price_variants, 1).id}
+                   }
+                 })
+               )
+
+      assert %{options: [%{name: [_]}, %{}]} =
+               errors_on(
+                 Menu.change_option_group(group, %{
+                   "options" => %{
+                     "0" => %{"id" => option.id, "name" => ""},
+                     "1" => %{"id" => Enum.at(group.options, 1).id}
+                   }
+                 })
+               )
+    end
+
     test "create_item/1 normalises short names" do
       item = item_fixture(short_names: " ตก ,เรือ, ")
       assert item.short_names == "ตก, เรือ"

@@ -18,7 +18,7 @@ defmodule SanehRoiRos.Menu.PriceVariant do
     variant
     |> cast(attrs, [:name, :price])
     |> put_change(:position, position)
-    |> update_change(:name, &String.trim/1)
+    |> update_change(:name, &(&1 && String.trim(&1)))
     |> validate_required([:name, :price], message: "ต้องกรอก")
     |> validate_number(:price, greater_than_or_equal_to: 0, message: "ราคาต้องไม่ติดลบ")
   end

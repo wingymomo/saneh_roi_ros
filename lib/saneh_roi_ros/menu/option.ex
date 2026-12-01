@@ -25,7 +25,7 @@ defmodule SanehRoiRos.Menu.Option do
     option
     |> cast(attrs, [:name, :price_deltas, :price_text])
     |> put_change(:position, position)
-    |> update_change(:name, &String.trim/1)
+    |> update_change(:name, &(&1 && String.trim(&1)))
     |> validate_required([:name], message: "ต้องกรอก")
     |> parse_price_text()
   end
