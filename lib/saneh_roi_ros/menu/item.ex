@@ -54,7 +54,7 @@ defmodule SanehRoiRos.Menu.Item do
   def changeset(item, attrs) do
     item
     |> cast(attrs, [:category_id, :name, :short_names, :drink_group, :print_to_kitchen])
-    |> update_change(:name, &String.trim/1)
+    |> update_change(:name, &(&1 && String.trim(&1)))
     |> update_change(:short_names, &normalize_short_names/1)
     |> validate_required([:category_id], message: "เลือกหมวด")
     |> validate_required([:name], message: "ต้องกรอกชื่อเมนู")

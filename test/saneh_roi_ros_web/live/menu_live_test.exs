@@ -114,6 +114,19 @@ defmodule SanehRoiRosWeb.MenuLiveTest do
       assert Menu.list_items(ctx.noodles.id) == []
     end
 
+    test "a whitespace-only name on an existing item is an error, not a crash",
+         %{conn: conn} = ctx do
+      item = item_fixture(category_id: ctx.noodles.id, name: "น้ำใส")
+      {:ok, view, _html} = live(conn, ~p"/menu/#{item.id}/edit")
+
+      view |> form("#item-form", item: %{name: "   "}) |> render_change()
+      assert has_element?(view, "#item-form", "ต้องกรอกชื่อเมนู")
+
+      view |> form("#item-form", item: %{name: "   "}) |> render_submit()
+      assert has_element?(view, "#item-form", "ต้องกรอกชื่อเมนู")
+      assert Menu.get_item!(item.id).name == "น้ำใส"
+    end
+
     test "drink group only shows for เครื่องดื่ม", %{conn: conn} = ctx do
       {:ok, view, _html} = live(conn, ~p"/menu/new?#{[category: ctx.noodles.id]}")
       refute has_element?(view, "#item-drink-group")
