@@ -30,6 +30,24 @@ defmodule SanehRoiRosWeb.FeatureCase do
   def desktop, do: @desktop
 
   @doc """
+  Sets the page viewport to exactly `{width, height}` CSS pixels.
+
+  `resize_window/3` cannot do this for phones: headless Chrome keeps the
+  window at least 500px wide. This uses Chrome's device emulation instead
+  (through chromedriver's CDP endpoint); it lasts for the session, across
+  navigations. Widths below 768px are emulated as a mobile device.
+  """
+  def set_viewport(session, {width, height}) do
+    {:ok, _} =
+      Wallaby.HTTPClient.request(:post, "#{session.session_url}/goog/cdp/execute", %{
+        cmd: "Emulation.setDeviceMetricsOverride",
+        params: %{width: width, height: height, deviceScaleFactor: 1, mobile: width < 768}
+      })
+
+    session
+  end
+
+  @doc """
   Visits `path` and waits until the LiveView rendering `#root_id` is connected.
 
   Clicks sent before the socket connects are dropped, so every journey step
