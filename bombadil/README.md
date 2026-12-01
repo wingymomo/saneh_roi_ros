@@ -50,8 +50,8 @@ A single snapshot can't see both, so the `crossCheck` custom action
 same-origin-fetches the other page's server render and compares the two. It
 leaves its verdict on `<html data-bombadil-check>` for the properties to read.
 
-The pages behind ยอดขาย / บัญชี / ตั้งค่า aren't built yet. Their 404s are
-allowed, and clicks on those nav links are filtered out. Update `UNBUILT_PATHS`
-and `OWNED_PATHS` in `src/dom.ts` when pages are added.
+The pages behind ยอดขาย / บัญชี / ตั้งค่า aren't built yet; the nav shows
+them greyed out, so no 404 is allowed. `UNBUILT_PATHS` in `src/dom.ts` can
+list a path whose 404 should be tolerated. Add new pages to `OWNED_PATHS`.
 
 Typecheck the spec with `(cd bombadil && npm run typecheck)`.

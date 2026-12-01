@@ -86,8 +86,49 @@ defmodule SanehRoiRosWeb.OrderLiveTest do
     test "opening a sold-out item directly goes back to the menu", %{conn: conn} = ctx do
       {:ok, _item} = Menu.set_sold_out(ctx.bowl, true)
 
-      assert {:error, {:live_redirect, %{to: to}}} = live(conn, ~p"/tables/1/menu/#{ctx.bowl.id}")
-      assert to == ~p"/tables/1/menu?#{[category: ctx.bowl.category_id]}"
+      {:ok, view, html} = live(conn, ~p"/tables/1/menu/#{ctx.bowl.id}")
+
+      # The static render shows the item's category, not a redirect, so the
+      # connected one can still say why the sheet did not open.
+      refute html =~ ~s(id="add-line")
+      assert has_element?(view, "#toast", "#{ctx.bowl.name} หมดวันนี้")
+      refute has_element?(view, "#add-line")
+      assert has_element?(view, "#entries-#{ctx.bowl.id}[data-sold-out]")
+    end
+
+    test "a required multi-choice group says it is required", %{conn: conn} = ctx do
+      toppings =
+        option_group_fixture(%{
+          "name" => "ท็อปปิ้ง",
+          "multi" => "true",
+          "required" => "true",
+          "options" => %{"0" => %{"name" => "หมูกรอบ"}, "1" => %{"name" => "ลูกชิ้น"}}
+        })
+
+      extra_egg =
+        option_group_fixture(%{
+          "name" => "ไข่เพิ่ม",
+          "multi" => "true",
+          "required" => "true",
+          "options" => %{"0" => %{"name" => "ไข่", "price_text" => "10"}}
+        })
+
+      item =
+        item_fixture(
+          category_id: ctx.categories["ก๋วยเตี๋ยว"].id,
+          name: "แห้ง",
+          option_group_ids: [toppings.id, extra_egg.id]
+        )
+
+      {:ok, view, _html} = live(conn, ~p"/tables/1/menu/#{item.id}")
+
+      assert has_element?(view, "#section-group-#{toppings.id}", "ต้องเลือกอย่างน้อย 1")
+      assert has_element?(view, "#section-group-#{extra_egg.id}", "ต้องใส่อย่างน้อย 1")
+      refute has_element?(view, "#section-group-#{extra_egg.id}", "ไม่กด = ไม่ใส่")
+
+      # An optional add-on keeps its old caption.
+      {:ok, view, _html} = live(conn, ~p"/tables/1/menu/#{ctx.bowl.id}")
+      assert has_element?(view, "#section-group-#{ctx.egg.id}", "ไม่กด = ไม่ใส่")
     end
 
     test "drinks have steppers grouped by section", %{conn: conn} = ctx do

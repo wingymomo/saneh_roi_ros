@@ -57,7 +57,7 @@ defmodule SanehRoiRosWeb.Features.UIComponentsTest do
 
       session |> click_centered("#nav-role-owner")
       assert_has(session, css("#nav-role-owner[aria-pressed='true']"))
-      assert_has(session, css("#nav-sales[href='/sales']"))
+      assert_has(session, css("#nav-menu[href='/menu']"))
     end
   end
 

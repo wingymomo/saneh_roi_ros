@@ -150,6 +150,17 @@ defmodule SanehRoiRosWeb.MenuLiveTest do
       assert Menu.get_item!(item.id).name == "น้ำใส"
     end
 
+    test "the preview never shows a negative price while one is typed", %{conn: conn} = ctx do
+      {:ok, view, _html} = live(conn, ~p"/menu/new?#{[category: ctx.noodles.id]}")
+
+      view
+      |> form("#item-form", item: %{price_variants: %{"0" => %{name: "ธรรมดา", price: "-5"}}})
+      |> render_change()
+
+      assert has_element?(view, "#item-preview-price", ~r/^\s*0\s/)
+      refute has_element?(view, "#item-preview-price", "-5")
+    end
+
     test "drink group only shows for เครื่องดื่ม", %{conn: conn} = ctx do
       {:ok, view, _html} = live(conn, ~p"/menu/new?#{[category: ctx.noodles.id]}")
       refute has_element?(view, "#item-drink-group")

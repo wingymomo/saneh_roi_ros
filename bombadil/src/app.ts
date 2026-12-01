@@ -33,9 +33,8 @@ const response = extract((state) => {
 });
 
 /**
- * No page load answers 4xx/5xx (Bombadil's `noHttpErrorCodes`), except the
- * 404 of the nav items ยอดขาย / บัญชี / ตั้งค่า: the owner may open them but
- * their pages are not built yet.
+ * No page load answers 4xx/5xx (Bombadil's `noHttpErrorCodes`), except a 404
+ * on a path listed in `UNBUILT_PATHS` (none today).
  */
 export const noHttpErrorPages = always(
   () =>

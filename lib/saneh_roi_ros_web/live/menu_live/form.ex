@@ -1002,9 +1002,10 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
     changeset = assigns.item_changeset
     item = Ecto.Changeset.apply_changes(changeset)
 
+    # A negative price being typed is an error on the field; preview it as 0.
     variants =
       item.price_variants
-      |> Enum.map(&%{name: blank_to(&1.name, "–"), price: &1.price || 0})
+      |> Enum.map(&%{name: blank_to(&1.name, "–"), price: max(&1.price || 0, 0)})
 
     groups = attached_groups(assigns)
     picks = assigns.preview_picks

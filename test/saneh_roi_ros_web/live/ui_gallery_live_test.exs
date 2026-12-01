@@ -181,8 +181,11 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
     refute has_element?(view, "#toast-action")
 
     view |> element("#nav-role-owner") |> render_click()
-    refute has_element?(view, "#nav [aria-disabled]")
-    assert has_element?(view, "#nav-sales[href='/sales']")
+    assert has_element?(view, "#nav-menu[href='/menu']")
+
+    # The owner may open ยอดขาย, but its page is not built yet.
+    view |> element("#nav-sales") |> render_click()
+    assert has_element?(view, "#toast", "ยอดขาย ยังไม่เปิดใช้งาน")
   end
 
   test "keypad fills the PIN dots up to four digits", %{view: view} do
