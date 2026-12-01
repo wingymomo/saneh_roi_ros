@@ -22,19 +22,31 @@ defmodule SanehRoiRosWeb.MainNavTest do
       end
     end
 
-    test "manager can open the menu page; owner can open everything" do
+    test "manager can open the menu page; owner can open every built page" do
       manager = render(&MainNav.main_nav/1, role: :manager)
-      owner = render(&MainNav.main_nav/1, role: :owner, paths: %{sales: "/reports"})
+      owner = render(&MainNav.main_nav/1, role: :owner, paths: %{menu: "/m"})
 
       assert attr(manager, "#bottom-nav-menu", "href") == "/menu"
       assert attr(manager, "#bottom-nav-sales", "aria-disabled") == "true"
-      refute has?(owner, "[aria-disabled]")
-      assert attr(owner, "#bottom-nav-sales", "href") == "/reports"
+      assert attr(owner, "#bottom-nav-orders", "href") == "/"
+      assert attr(owner, "#bottom-nav-menu", "href") == "/m"
+    end
+
+    test "pages not built yet are grey even for the owner, not links to a 404" do
+      owner = render(&MainNav.main_nav/1, role: :owner)
+
+      for item <- ~w(sales accounts settings) do
+        assert attr(owner, "#bottom-nav-#{item}", "aria-disabled") == "true"
+        assert attr(owner, "#bottom-nav-#{item}", "phx-click") == "main_nav_denied"
+      end
     end
   end
 
-  test "items/2 marks what a role may not open" do
+  test "items/2 marks what a role may not open, and pages not built yet" do
     disabled = for i <- MainNav.items(:manager), i.disabled, do: i.key
+    assert disabled == [:sales, :accounts, :settings]
+
+    disabled = for i <- MainNav.items(:owner), i.disabled, do: i.key
     assert disabled == [:sales, :accounts, :settings]
   end
 
@@ -55,6 +67,13 @@ defmodule SanehRoiRosWeb.MainNavTest do
     assert s.assigns.toast.action == nil
 
     assert {:cont, ^s} = MainNav.handle_event("other", %{}, s)
+  end
+
+  test "a role that may open an unbuilt page is told it is not ready yet" do
+    s = [Toast, MainNav] |> mounted_socket() |> Phoenix.Component.assign(:current_role, :owner)
+
+    assert {:halt, s} = MainNav.handle_event("main_nav_denied", %{"item" => "sales"}, s)
+    assert s.assigns.toast.message == "ยอดขาย ยังไม่เปิดใช้งาน"
   end
 
   test "requires Toast to be mounted" do

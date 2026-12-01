@@ -47,7 +47,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
      |> assign(:noodle, "เส้นเล็ก")
      |> assign(:no_add, MapSet.new())
      |> assign(:cone, "ถ้วย")
-     |> assign(:role, :staff)
+     |> assign(:current_role, :staff)
      |> assign(:category, "ก๋วยเตี๋ยว")
      |> assign(:counts, %{
        "thai-tea-bottle" => 0,
@@ -98,7 +98,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
     do: {:noreply, assign(socket, :cone, value)}
 
   def handle_event("role", %{"value" => value}, socket),
-    do: {:noreply, assign(socket, :role, String.to_existing_atom(value))}
+    do: {:noreply, assign(socket, :current_role, String.to_existing_atom(value))}
 
   def handle_event("category", %{"category" => category}, socket),
     do: {:noreply, assign(socket, :category, category)}
@@ -478,11 +478,11 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
                 <UI.segment
                   id="nav-role"
                   options={[{"staff", "พนักงาน"}, {"manager", "ผู้จัดการ"}, {"owner", "เจ้าของ"}]}
-                  value={@role}
+                  value={@current_role}
                   on_select="role"
                 />
                 <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
-                  <.main_nav id="nav" current={:orders} role={@role} position={:absolute} />
+                  <.main_nav id="nav" current={:orders} role={@current_role} position={:absolute} />
                 </div>
               </div>
             </.variant_row>

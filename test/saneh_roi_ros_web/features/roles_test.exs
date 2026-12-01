@@ -73,13 +73,22 @@ defmodule SanehRoiRosWeb.Features.RolesTest do
     visit_live(session, "/menu/#{item.id}/edit", "menu-form")
   end
 
-  feature "the owner (the default until login exists) can open everything",
+  feature "the owner (the default until login exists) can open every built page",
           %{session: session, item: item} do
     session = session |> phone_session() |> visit_live("/", "order-tables")
 
-    for key <- ["orders", "menu" | @owner_only] do
+    for key <- ["orders", "menu"] do
       assert_has(session, css("a#bottom-nav-#{key}[href]:not([aria-disabled])"))
     end
+
+    # Not built yet: grey, with a toast instead of a 404.
+    for key <- @owner_only do
+      assert_has(session, css("#bottom-nav-#{key}[aria-disabled='true']"))
+    end
+
+    click_centered(session, "#bottom-nav-sales")
+    assert_has(session, css("#toast", text: "ยอดขาย ยังไม่เปิดใช้งาน"))
+    assert current_path(session) == "/"
 
     visit_live(session, "/menu/#{item.id}/edit", "menu-form")
 

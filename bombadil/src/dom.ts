@@ -17,8 +17,12 @@ export function isOwnedPath(path: string): boolean {
   return OWNED_PATHS.some((re) => re.test(path));
 }
 
-/** Pages behind bottom-nav items that are not built yet (they 404). */
-export const UNBUILT_PATHS = ["/sales", "/accounts", "/settings"];
+/**
+ * Paths whose 404 is tolerated and whose links are not clicked. Empty: the
+ * nav greys out items whose page is not built yet (MainNav's `@unbuilt`), so
+ * any 404 is now a real broken link.
+ */
+export const UNBUILT_PATHS: string[] = [];
 
 export function text(el: Element | null | undefined): string {
   return (el?.textContent ?? "").replace(/\s+/g, " ").trim();
