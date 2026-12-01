@@ -12,6 +12,13 @@ config :saneh_roi_ros,
   generators: [timestamp_type: :utc_datetime]
 
 # Configure the endpoint
+# Where customers' PromptPay transfers go, as `{kind, value}`: `{:id, id}` for
+# the shop's phone number, national/tax id, or eWallet id, or `{:qr, payload}`
+# for the payload text of a QR the shop already has, pasted from any QR reader
+# app. config/runtime.exs reads it from PROMPTPAY (`id:...` or `qr:...`).
+# Without it the โอน / QR tab says PromptPay is not set up; cash still works.
+config :saneh_roi_ros, promptpay: nil
+
 config :saneh_roi_ros, SanehRoiRosWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,

@@ -322,6 +322,85 @@ defmodule SanehRoiRos.Orders do
     notify({:ok, round})
   end
 
+  # ---------------------------------------------------------------- paying
+
+  @doc """
+  Takes payment for the table's open order and closes it, freeing the table.
+
+  `payment` is `%{method: :cash | :promptpay, total: total}` plus `received:`
+  for cash. `total` is the bill the staff saw (and the customer scanned), in
+  whole baht; it must still match the order, so a line changed on another
+  device meanwhile is never charged at a stale amount.
+
+  Lines not sent to the kitchen block paying: send them or remove them first,
+  so nothing is billed that the kitchen never made and nothing made is left
+  off the bill.
+
+  Returns `{:ok, order}`, or `{:error, reason}` with `reason` one of:
+
+    * `:no_order` — nothing is open, e.g. another device closed it already
+    * `:nothing_sent` — no round has been sent to the kitchen
+    * `:unsent_lines` — some lines are still waiting to be sent
+    * `:total_changed` — the order no longer adds up to `total`
+    * `:not_enough` — cash `received` is less than the total
+  """
+  def pay(%Table{id: table_id}, %{method: method, total: total} = payment)
+      when method in [:cash, :promptpay] and is_integer(total) do
+    received = if method == :cash, do: payment[:received]
+
+    result =
+      Repo.transaction(fn ->
+        order =
+          Repo.one(
+            from o in Order,
+              where: o.table_id == ^table_id and o.status == "open",
+              lock: "FOR UPDATE"
+          )
+
+        with {:ok, order} <- payable(order, total, method, received) do
+          order
+          |> Ecto.Changeset.change(
+            status: "paid",
+            paid_at: DateTime.utc_now(:second),
+            payment_method: method,
+            paid_total: total,
+            received: received
+          )
+          |> Repo.update!()
+        else
+          {:error, reason} -> Repo.rollback(reason)
+        end
+      end)
+
+    case result do
+      {:ok, _order} -> notify(result)
+      error -> error
+    end
+  end
+
+  defp payable(nil, _total, _method, _received), do: {:error, :no_order}
+
+  defp payable(order, total, method, received) do
+    order = Repo.preload(order, [:rounds, :items], force: true)
+
+    cond do
+      order.rounds == [] ->
+        {:error, :nothing_sent}
+
+      draft_lines(order) != [] ->
+        {:error, :unsent_lines}
+
+      total(order.items) != total ->
+        {:error, :total_changed}
+
+      method == :cash and not (is_integer(received) and received >= total) ->
+        {:error, :not_enough}
+
+      true ->
+        {:ok, order}
+    end
+  end
+
   defp next_queue_no(date) do
     counter =
       Repo.insert!(%QueueCounter{queue_date: date, last_no: 1},

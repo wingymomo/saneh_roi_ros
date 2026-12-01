@@ -41,6 +41,12 @@ config :wallaby,
     path: System.get_env("CHROMEDRIVER_PATH", "chromedriver")
   ]
 
+# A stand-in PromptPay id, so the payment QR is exercised by the tests.
+# config/runtime.exs does not read PROMPTPAY in test, so a value exported on a
+# dev machine cannot override this id. Tests that cover a printed QR or no
+# target set the application env themselves.
+config :saneh_roi_ros, promptpay: {:id, "000-000-0000"}
+
 # In test we don't send emails
 config :saneh_roi_ros, SanehRoiRos.Mailer, adapter: Swoosh.Adapters.Test
 
