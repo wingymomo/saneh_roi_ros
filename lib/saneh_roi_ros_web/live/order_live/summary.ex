@@ -90,8 +90,8 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
     {:noreply, push_navigate(socket, to: ~p"/")}
   end
 
-  def handle_event("soon", %{"feature" => feature}, socket) do
-    {:noreply, Toast.put(socket, "#{feature} ยังไม่เปิดใช้งาน")}
+  def handle_event("pay_blocked", _params, socket) do
+    {:noreply, Toast.put(socket, "ส่งครัวหรือลบรายการที่ยังไม่ส่งก่อนคิดเงิน")}
   end
 
   @impl true
@@ -182,13 +182,20 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
             inner_class={column()}
           >
             <div class="flex gap-2.5">
+              <.link
+                :if={@round_count > 0 and @draft_lines == 0}
+                id="pay-start"
+                navigate={~p"/tables/#{@table.number}/pay"}
+                class="flex h-14 flex-1 items-center justify-center rounded-lg border-[1.5px] border-primary bg-surface text-[16px] font-bold transition-colors hover:bg-white"
+              >
+                คิดเงิน
+              </.link>
               <button
-                :if={@round_count > 0}
+                :if={@round_count > 0 and @draft_lines > 0}
                 id="pay-start"
                 type="button"
                 aria-disabled="true"
-                phx-click="soon"
-                phx-value-feature="คิดเงิน"
+                phx-click="pay_blocked"
                 class="h-14 flex-1 cursor-pointer rounded-lg border-[1.5px] border-primary bg-surface text-[16px] font-bold opacity-55"
               >
                 คิดเงิน
