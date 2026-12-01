@@ -31,6 +31,7 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
      |> assign(:table, table)
      |> assign(:method, :cash)
      |> assign(:received, nil)
+     |> assign(:closed?, false)
      |> assign(:promptpay?, Payments.configured?())
      |> load_order()}
   end
@@ -50,7 +51,7 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
 
       Orders.draft_lines(order) != [] ->
         socket
-        |> put_flash(:error, "มีรายการยังไม่ส่งครัว · ส่งครัวหรือลบก่อนคิดเงิน")
+        |> put_flash(:pay_blocked, "true")
         |> push_navigate(to: ~p"/tables/#{table.number}")
 
       true ->
@@ -100,7 +101,8 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
       {:ok, _order} ->
         {:noreply,
          socket
-         |> put_flash(:info, "ปิดโต๊ะ #{table.number} แล้ว · รับ #{SanehRoiRosUI.baht(total)}")
+         |> assign(:closed?, true)
+         |> put_flash(:paid, "#{table.number}:#{total}")
          |> push_navigate(to: ~p"/")}
 
       {:error, :not_enough} ->
@@ -115,6 +117,9 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
   end
 
   @impl true
+  # Once this page has closed the table it is on its way to the plan; its own
+  # broadcast must not send it elsewhere.
+  def handle_info(:orders_changed, %{assigns: %{closed?: true}} = socket), do: {:noreply, socket}
   def handle_info(:orders_changed, socket), do: {:noreply, load_order(socket)}
 
   # Digits only, so "1,000" or "500 บาท" still read as an amount.

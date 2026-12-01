@@ -78,7 +78,7 @@ defmodule SanehRoiRosWeb.PayLiveTest do
       assert has_element?(view, "#pay-start[aria-disabled='true']")
       view |> element("#pay-start") |> render_click()
 
-      assert has_element?(view, "#toast", "ส่งครัวหรือลบรายการที่ยังไม่ส่งก่อนคิดเงิน")
+      assert has_element?(view, "#toast", "ส่งครัวหรือลบก่อนคิดเงิน")
     end
   end
 
@@ -101,7 +101,11 @@ defmodule SanehRoiRosWeb.PayLiveTest do
       bill_260(ctx)
       add_bowl(ctx)
 
-      assert {:error, {:live_redirect, %{to: "/tables/1"}}} = live(conn, ~p"/tables/1/pay")
+      assert {:error, {:live_redirect, %{to: "/tables/1"}}} =
+               redirect = live(conn, ~p"/tables/1/pay")
+
+      {:ok, summary, _html} = follow_redirect(redirect, conn)
+      assert has_element?(summary, "#toast", "ส่งครัวหรือลบก่อนคิดเงิน")
     end
 
     test "a free table goes back to the table plan", %{conn: conn} do
@@ -154,16 +158,14 @@ defmodule SanehRoiRosWeb.PayLiveTest do
 
       {:ok, view, _html} = live(conn, ~p"/tables/1/pay")
       view |> element("#quick-500") |> render_click()
-      view |> element("#pay-close") |> render_click()
 
-      {path, flash} = assert_redirect(view)
-      assert path == ~p"/"
-      assert flash["info"] =~ "ปิดโต๊ะ 1 แล้ว"
+      {:ok, home, _html} =
+        view |> element("#pay-close") |> render_click() |> follow_redirect(conn, ~p"/")
 
+      assert has_element?(home, "#paid-banner", "ปิดโต๊ะ 1 แล้ว")
+      assert has_element?(home, "#paid-banner", "260 บาท")
       assert has_element?(plan, "#tables-1[href='/tables/1/menu']:not([data-busy])")
       assert Orders.get_open_order(ctx.table) == nil
-
-      {:ok, home, _html} = live(conn, path)
       assert has_element?(home, "#tables-1:not([data-busy])")
     end
   end

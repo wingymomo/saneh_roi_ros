@@ -10,6 +10,7 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
   alias SanehRoiRosWeb.Toast
 
   @shop_utc_offset 7 * 60 * 60
+  @pay_blocked "มีรายการยังไม่ส่งครัว · ส่งครัวหรือลบก่อนคิดเงิน"
 
   @impl true
   def mount(%{"number" => number}, _session, socket) do
@@ -20,7 +21,18 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
      socket
      |> assign(:page_title, "สรุปออเดอร์ โต๊ะ #{table.number}")
      |> assign(:table, table)
+     |> pay_blocked_toast()
      |> load_order()}
+  end
+
+  # The pay page sends a table with unsent lines back here.
+  defp pay_blocked_toast(socket) do
+    # Read once connected, so the flash outlives the first, static render.
+    if connected?(socket) and Phoenix.Flash.get(socket.assigns.flash, :pay_blocked) do
+      socket |> clear_flash(:pay_blocked) |> Toast.put(@pay_blocked)
+    else
+      socket
+    end
   end
 
   defp load_order(socket) do
@@ -91,7 +103,7 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
   end
 
   def handle_event("pay_blocked", _params, socket) do
-    {:noreply, Toast.put(socket, "ส่งครัวหรือลบรายการที่ยังไม่ส่งก่อนคิดเงิน")}
+    {:noreply, Toast.put(socket, @pay_blocked)}
   end
 
   @impl true
