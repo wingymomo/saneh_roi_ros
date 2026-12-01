@@ -280,6 +280,6 @@ defmodule SanehRoiRosWeb.Features.OrderingTest do
 
     assert_has(session, css("#tables-1[data-busy]"))
     assert_has(session, css("#tables-1 [data-role='queues']", text: "##{round.queue_no}"))
-    assert_has(session, css("#table-status", text: "1"))
+    assert_has(session, css("#table-status", text: "มีลูกค้า 1 โต๊ะ"))
   end
 end

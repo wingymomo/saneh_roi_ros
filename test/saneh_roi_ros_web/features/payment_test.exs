@@ -52,6 +52,13 @@ defmodule SanehRoiRosWeb.Features.PaymentTest do
     eval_js(session, ~s|return document.querySelector("#cash-change span").textContent.trim()|)
   end
 
+  defp change_amount(session) do
+    eval_js(
+      session,
+      ~s|return document.querySelector("#cash-change b").firstChild.textContent.trim()|
+    )
+  end
+
   defp paid_order(order), do: Repo.get!(Order, order.id)
 
   feature "cash: short shows what is missing, then change; closing frees the table",
@@ -78,7 +85,7 @@ defmodule SanehRoiRosWeb.Features.PaymentTest do
     # quick buttons: exact (no change), then 500 (change 340)
     click_centered(session, "#quick-exact")
     assert_has(session, css("#quick-exact[aria-pressed='true']"))
-    assert_has(session, css("#cash-change", text: "0"))
+    eventually(fn -> change_amount(session) == "0" end)
 
     click_centered(session, "#quick-500")
     assert_has(session, css("#quick-500[aria-pressed='true']"))
