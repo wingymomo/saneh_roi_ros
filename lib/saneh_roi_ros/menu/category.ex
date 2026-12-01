@@ -15,7 +15,7 @@ defmodule SanehRoiRos.Menu.Category do
   def changeset(category, attrs) do
     category
     |> cast(attrs, [:name, :position])
-    |> update_change(:name, &String.trim/1)
+    |> update_change(:name, &(&1 && String.trim(&1)))
     |> validate_required([:name])
     |> unique_constraint(:name)
   end

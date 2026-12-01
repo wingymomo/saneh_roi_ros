@@ -30,7 +30,7 @@ defmodule SanehRoiRos.Menu.OptionGroup do
   def changeset(group, attrs) do
     group
     |> cast(attrs, [:name, :multi, :required, :max_select])
-    |> update_change(:name, &String.trim/1)
+    |> update_change(:name, &(&1 && String.trim(&1)))
     |> validate_required([:name], message: "ต้องกรอกชื่อ")
     |> validate_number(:max_select, greater_than: 0)
     |> cast_assoc(:options,
