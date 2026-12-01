@@ -65,10 +65,7 @@ defmodule SanehRoiRosWeb.Features.OrderingTest do
     }
   end
 
-  defp phone_session(session) do
-    {w, h} = phone()
-    resize_window(session, w, h)
-  end
+  defp phone_session(session), do: set_viewport(session, phone())
 
   defp drafts(table), do: table |> Orders.get_open_order() |> Orders.draft_lines()
 

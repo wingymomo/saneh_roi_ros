@@ -14,10 +14,7 @@ defmodule SanehRoiRosWeb.Features.RolesTest do
     %{item: item_fixture()}
   end
 
-  defp phone_session(session) do
-    {w, h} = phone()
-    resize_window(session, w, h)
-  end
+  defp phone_session(session), do: set_viewport(session, phone())
 
   feature "staff is sent back from every menu-management page", %{session: session, item: item} do
     session = session |> phone_session() |> sign_in_as("staff")
