@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Property-test the UI with Bombadil (https://github.com/antithesishq/bombadil).
+#
+# Resets a throwaway database (saneh_roi_ros_bombadil — never the dev DB),
+# builds the assets, starts the dev server on port 4102, runs Bombadil with
+# bombadil/spec.ts for each viewport, and shuts the server down.
+#
+#     bin/bombadil                    # phone then desktop, 2m each
+#     bin/bombadil 30s phone          # one short phone-sized run
+#     bin/bombadil 5m desktop --headed
+#
+# Arguments: [time-limit] [phone|desktop|both] [--headed]
+# Traces go to tmp/bombadil/; see bombadil/README.md for inspecting them.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+TIME_LIMIT="${1:-2m}"
+VIEWPORTS="${2:-both}"
+HEADLESS="--headless"
+[[ "${3:-}" == "--headed" ]] && HEADLESS=""
+
+PORT=4102
+DB=saneh_roi_ros_bombadil
+OUT=tmp/bombadil
+BOMBADIL_BIN=bombadil/node_modules/.bin/bombadil
+
+export MIX_ENV=dev BOMBADIL=1 PORT
+
+case "$VIEWPORTS" in
+  phone) VIEWPORTS=(phone) ;;
+  desktop) VIEWPORTS=(desktop) ;;
+  both) VIEWPORTS=(phone desktop) ;;
+  *) echo "unknown viewport set: $VIEWPORTS (phone|desktop|both)" >&2; exit 2 ;;
+esac
+
+if [[ ! -x "$BOMBADIL_BIN" ]]; then
+  echo "Bombadil is not installed: run (cd bombadil && npm ci)" >&2
+  exit 1
+fi
+
+if lsof -nP -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "port $PORT is already in use" >&2
+  exit 1
+fi
+
+mkdir -p "$OUT"
+
+# Fail closed: only ever reset the database this script owns.
+resolved=$(mix run --no-start -e 'IO.puts("db=" <> SanehRoiRos.Repo.config()[:database])' | grep '^db=' | cut -d= -f2)
+if [[ "$resolved" != "$DB" ]]; then
+  echo "refusing to reset: BOMBADIL=1 resolves the Repo to '$resolved', expected '$DB'" >&2
+  exit 1
+fi
+
+echo "==> resetting $DB"
+mix ecto.drop --quiet
+mix ecto.create --quiet
+mix ecto.migrate --quiet
+mix run priv/repo/seeds.exs 2>&1 | grep -E "^(Seeded|Menu already)" || true
+
+echo "==> building assets"
+mix assets.build >/dev/null
+
+echo "==> starting server on :$PORT (log: $OUT/server.log)"
+set -m # own process group, so the cleanup takes the BEAM and its children down
+mix phx.server >"$OUT/server.log" 2>&1 &
+server=$!
+set +m
+trap 'kill -- -"$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
+
+for _ in $(seq 1 120); do
+  curl -fsS -o /dev/null "http://localhost:$PORT/" 2>/dev/null && break
+  if ! kill -0 "$server" 2>/dev/null; then
+    echo "server exited; see $OUT/server.log" >&2
+    exit 1
+  fi
+  sleep 0.5
+done
+curl -fsS -o /dev/null "http://localhost:$PORT/" || { echo "server did not come up" >&2; exit 1; }
+
+status=0
+stamp=$(date +%Y%m%d-%H%M%S)
+for viewport in "${VIEWPORTS[@]}"; do
+  case "$viewport" in
+    phone) size=(--width 390 --height 844) ;;
+    desktop) size=(--width 1280 --height 800) ;;
+  esac
+  trace="$OUT/$stamp-$viewport.trace"
+  echo "==> bombadil: $viewport ${size[*]}, $TIME_LIMIT -> $trace"
+  # shellcheck disable=SC2086
+  "$BOMBADIL_BIN" browser test $HEADLESS "${size[@]}" \
+    --time-limit "$TIME_LIMIT" \
+    --exit-on-violation \
+    --output-path "$trace" \
+    "http://localhost:$PORT/" bombadil/spec.ts || status=$?
+  echo "==> $viewport: exit $status"
+  [[ $status -ne 0 ]] && break
+done
+
+exit "$status"

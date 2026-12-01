@@ -35,3 +35,4 @@ saneh_roi_ros-*.tar
 npm-debug.log
 /assets/node_modules/
 
+/bombadil/node_modules/
