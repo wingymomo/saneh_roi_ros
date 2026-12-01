@@ -27,6 +27,48 @@ if config_env() != :test do
     http: [port: String.to_integer(System.get_env("PORT", "4000"))]
 end
 
+# Where a table's PromptPay transfer goes, as `kind:value`. Either the shop's
+# PromptPay id, or the payload text scanned from a QR it already has (a LINE
+# Pay box, for example):
+#
+#     export PROMPTPAY=id:080-123-4567
+#     export PROMPTPAY=qr:000201010211...
+#
+# Scan the box with any QR reader app and paste the text after `qr:`; the app
+# does not decode images. A value without an `id:` or `qr:` prefix stops the
+# boot, but a `qr:` payload that does not parse only disables the payment QR
+# and logs a warning.
+#
+# Unset, the app still boots: the โอน / QR tab of คิดเงิน says PromptPay is not
+# set up and cash payments keep working. In development a value replaces the
+# stand-in id in config/dev.exs. Skipped in test: a developer machine often has
+# it exported, and it would override the stand-in id in config/test.exs.
+if config_env() != :test do
+  promptpay =
+    case "PROMPTPAY" |> System.get_env("") |> String.trim() do
+      "" ->
+        nil
+
+      value ->
+        case value |> String.split(":", parts: 2) |> Enum.map(&String.trim/1) do
+          ["id", id] when id != "" ->
+            {:id, id}
+
+          ["qr", qr] when qr != "" ->
+            {:qr, qr}
+
+          _other ->
+            raise """
+            PROMPTPAY must be `id:<phone, national/tax id, or eWallet id>` or
+            `qr:<payload text from the shop's QR box>`, for example
+            PROMPTPAY=id:080-123-4567.
+            """
+        end
+    end
+
+  if promptpay, do: config(:saneh_roi_ros, promptpay: promptpay)
+end
+
 if config_env() == :dev do
   # Reload browser tabs when matching files change.
   config :saneh_roi_ros, SanehRoiRosWeb.Endpoint,
