@@ -62,7 +62,7 @@ defmodule SanehRoiRosUI.Navigation do
         </.link>
         <div class="flex flex-1 flex-col leading-tight">
           <b class={title_size(@size)}>{@title}</b>
-          <small :if={@subtitle} class="text-[13px] text-muted">{@subtitle}</small>
+          <small :if={@subtitle} class="text-[13px] text-text-muted">{@subtitle}</small>
         </div>
         <div :if={@actions != []} class="flex flex-none items-center gap-2">
           {render_slot(@actions)}
@@ -116,7 +116,7 @@ defmodule SanehRoiRosUI.Navigation do
       aria-label="เมนูหลัก"
       class={[
         "inset-x-0 bottom-0 z-20 grid h-[72px] auto-cols-fr grid-flow-col",
-        "border-t border-line-soft bg-bg pb-1.5",
+        "border-t border-border-soft bg-bg pb-1.5",
         @position,
         @rail &&
           [
@@ -139,7 +139,7 @@ defmodule SanehRoiRosUI.Navigation do
             @rail && rail_item_classes(),
             if(item.key == @current,
               do: ["font-bold text-primary", @rail && "md:bg-primary-tint"],
-              else: ["text-muted hover:text-primary", @rail && "md:hover:bg-sand"]
+              else: ["text-text-muted hover:text-primary", @rail && "md:hover:bg-sand"]
             )
           ]}
         >

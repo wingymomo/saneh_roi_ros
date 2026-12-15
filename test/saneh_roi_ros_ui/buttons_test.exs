@@ -40,7 +40,7 @@ defmodule SanehRoiRosUI.ButtonsTest do
         <UI.button id="b" size={:sm} block>ย้ายโต๊ะ</UI.button>
         """)
 
-      assert "border-line" in classes(doc, "#b")
+      assert "border-border" in classes(doc, "#b")
       assert "h-10" in classes(doc, "#b")
       assert "w-full" in classes(doc, "#b")
     end

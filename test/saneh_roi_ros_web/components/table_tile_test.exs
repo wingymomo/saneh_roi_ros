@@ -20,7 +20,7 @@ defmodule SanehRoiRosWeb.TableTileTest do
         render(&TableTile.table_tile/1, id: "t1", number: 1, queues: [3, 7], "phx-click": "open")
 
       assert attr(doc, "#t1", "data-busy") == ""
-      assert "bg-wait" in classes(doc, "#t1")
+      assert "bg-wait-bg" in classes(doc, "#t1")
       assert text(doc, "#t1 [data-role=queues]") == "#3 #7"
       assert text(doc, "#t1") =~ "มีลูกค้า"
       assert attr(doc, "#t1", "phx-click") == "open"

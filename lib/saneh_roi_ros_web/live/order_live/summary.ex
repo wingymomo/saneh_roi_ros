@@ -124,7 +124,7 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
             title={"โต๊ะ #{@table.number}"}
             subtitle={subtitle(@round_count)}
             back={back_path(@table, @round_count)}
-            class="border-b border-line-soft pb-2"
+            class="border-b border-border-soft pb-2"
             inner_class={column()}
           >
             <:actions>
@@ -137,16 +137,16 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
 
         <section :if={@draft_lines > 0} id="draft-section" class="flex flex-col gap-2 pt-1">
           <div class="flex flex-wrap items-center gap-x-2">
-            <span class="size-2.5 rounded-full bg-wait-line" />
+            <span class="size-2.5 rounded-full bg-wait-border" />
             <b class="text-[15px]">{draft_title(@round_count)}</b>
-            <span class="text-[13px] text-muted">
+            <span class="text-[13px] text-text-muted">
               {draft_caption(@round_count, @draft_lines, @draft_bags)}
             </span>
           </div>
           <div
             id="draft-lines"
             phx-update="stream"
-            class="rounded-xl border-[1.5px] border-wait bg-white px-3.5 [&>*:not(:last-child)]:border-b [&>*:not(:last-child)]:border-divider"
+            class="rounded-xl border-[1.5px] border-wait-bg bg-surface-white px-3.5 [&>*:not(:last-child)]:border-b [&>*:not(:last-child)]:border-divider"
           >
             <.draft_line
               :for={{dom_id, line} <- @streams.drafts}
@@ -161,13 +161,13 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
           <article
             :for={{dom_id, round} <- @streams.rounds}
             id={dom_id}
-            class="rounded-xl border-[1.5px] border-line-soft bg-surface px-3.5 pt-3 pb-1"
+            class="rounded-xl border-[1.5px] border-border-soft bg-surface px-3.5 pt-3 pb-1"
           >
             <div class="flex items-center gap-2.5">
               <b class="text-[30px] leading-none">#{round.queue_no}</b>
               <div class="flex flex-1 flex-col leading-[1.3]">
                 <b class="text-[15px]">รอบ {round.number}{if round.number > 1, do: " · สั่งเพิ่ม"}</b>
-                <span class="text-[13px] text-muted">
+                <span class="text-[13px] text-text-muted">
                   ส่ง {sent_time(round.sent_at)}{if round.number > 1, do: " · ต่อท้ายคิวรวม"}
                 </span>
               </div>
@@ -181,7 +181,7 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
         <p
           :if={@draft_lines == 0 and @round_count == 0}
           id="order-empty"
-          class="rounded-lg border-[1.5px] border-dashed border-line-dashed px-4 py-8 text-center text-[14px] text-muted"
+          class="rounded-lg border-[1.5px] border-dashed border-border-dashed px-4 py-8 text-center text-[14px] text-text-muted"
         >
           ยังไม่มีรายการ
         </p>
@@ -198,7 +198,7 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
                 :if={@round_count > 0 and @draft_lines == 0}
                 id="pay-start"
                 navigate={~p"/tables/#{@table.number}/pay"}
-                class="flex h-14 flex-1 items-center justify-center rounded-lg border-[1.5px] border-primary bg-surface text-[16px] font-bold transition-colors hover:bg-white"
+                class="flex h-14 flex-1 items-center justify-center rounded-lg border-[1.5px] border-primary bg-surface text-[16px] font-bold transition-colors hover:bg-surface-white"
               >
                 คิดเงิน
               </.link>
@@ -267,15 +267,15 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
     ~H"""
     <div class="flex gap-3 py-2.5">
       <div class="flex min-w-0 flex-1 flex-col gap-[3px]">
-        <span class="flex flex-wrap items-center gap-1.5 text-[15.5px] font-semibold text-muted">
+        <span class="flex flex-wrap items-center gap-1.5 text-[15.5px] font-semibold text-text-muted">
           {@line.item_name}
           <span :if={@line.quantity > 1}>×{@line.quantity}</span>
           <UI.tag :if={@line.takeaway} variant={:accent}>ใส่ถุง</UI.tag>
         </span>
-        <span class="text-[14px] leading-[1.45] text-muted">{OrderItem.details(@line)}</span>
+        <span class="text-[14px] leading-[1.45] text-text-muted">{OrderItem.details(@line)}</span>
         <UI.note_tag :if={@line.note}>หมายเหตุ: {@line.note}</UI.note_tag>
       </div>
-      <span class="flex-none text-[16px] font-semibold text-muted">{OrderItem.total(@line)}</span>
+      <span class="flex-none text-[16px] font-semibold text-text-muted">{OrderItem.total(@line)}</span>
     </div>
     """
   end
@@ -289,7 +289,7 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
     <div id={@id} class="flex gap-3 py-3">
       <div class="flex min-w-0 flex-1 flex-col gap-[3px]">
         <b class="text-[16px]">{@line.item_name}</b>
-        <span class="text-[14px] leading-[1.45] text-muted">{OrderItem.details(@line)}</span>
+        <span class="text-[14px] leading-[1.45] text-text-muted">{OrderItem.details(@line)}</span>
         <UI.note_tag :if={@line.note}>หมายเหตุ: {@line.note}</UI.note_tag>
         <button
           id={"#{@id}-takeaway"}
@@ -302,8 +302,8 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
           class={[
             "mt-1 flex h-11 cursor-pointer items-center gap-1.5 self-start rounded-full border-[1.5px] px-3 text-[14px] transition-colors",
             if(@line.takeaway,
-              do: "border-primary bg-primary font-semibold text-white",
-              else: "border-dashed border-line-dashed bg-surface font-medium text-muted"
+              do: "border-primary bg-primary font-semibold text-on-primary",
+              else: "border-dashed border-border-dashed bg-surface font-medium text-text-muted"
             )
           ]}
         >
@@ -315,7 +315,6 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
         <b class="text-[17px]">{OrderItem.total(@line)}</b>
         <UI.stepper
           id={"#{@id}-qty"}
-          size={:sm}
           value={@line.quantity}
           on_change="step"
           params={%{id: @line.id}}

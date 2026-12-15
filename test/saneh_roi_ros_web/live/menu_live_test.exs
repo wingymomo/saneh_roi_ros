@@ -62,7 +62,7 @@ defmodule SanehRoiRosWeb.MenuLiveTest do
       item = item_fixture(category_id: ctx.noodles.id)
       {:ok, view, _html} = live(conn, ~p"/menu")
 
-      view |> element("#items-#{item.id}-switch") |> render_click()
+      ui_change(view, "#items-#{item.id}-switch")
       assert has_element?(view, "#items-#{item.id}[data-sold-out]")
       assert has_element?(view, "#items-#{item.id}-switch[aria-checked=false]")
       assert has_element?(view, "#menu-status", "หมดวันนี้ 1")
@@ -79,7 +79,7 @@ defmodule SanehRoiRosWeb.MenuLiveTest do
       drink = item_fixture(category_id: ctx.drinks.id, name: "ชาไทย")
       {:ok, view, _html} = live(conn, ~p"/menu")
 
-      view |> element("#items-#{item.id}-switch") |> render_click()
+      ui_change(view, "#items-#{item.id}-switch")
       view |> element("#menu-tabs button", "เครื่องดื่ม") |> render_click()
       view |> element("#toast-action") |> render_click()
 
@@ -88,7 +88,7 @@ defmodule SanehRoiRosWeb.MenuLiveTest do
       assert has_element?(view, "#items-#{drink.id}")
       assert has_element?(view, "#menu-list-title", "เครื่องดื่ม 1 เมนู")
 
-      view |> element("#items-#{drink.id}-switch") |> render_click()
+      ui_change(view, "#items-#{drink.id}-switch")
       view |> form("#menu-search", search: %{q: "น้ำตก"}) |> render_change()
       view |> element("#toast-action") |> render_click()
 

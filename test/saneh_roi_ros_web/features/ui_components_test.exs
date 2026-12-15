@@ -53,10 +53,10 @@ defmodule SanehRoiRosWeb.Features.UIComponentsTest do
       session = open_gallery(session)
 
       session |> click_centered("#cone-โคน")
-      assert_has(session, css("#cone-โคน[aria-pressed='true']"))
+      assert_has(session, css("#cone-โคน[aria-checked='true']"))
 
       session |> click_centered("#nav-role-owner")
-      assert_has(session, css("#nav-role-owner[aria-pressed='true']"))
+      assert_has(session, css("#nav-role-owner[aria-checked='true']"))
       assert_has(session, css("#nav-menu[href='/menu']"))
     end
   end
@@ -115,11 +115,11 @@ defmodule SanehRoiRosWeb.Features.UIComponentsTest do
 
       session |> click_centered("#soda-sprite-cup")
 
-      assert_has(session, css("#toast", text: "เพิ่ม สไปรท์ แก้วใหญ่ แล้ว (รวม 1)"))
+      assert_has(session, css("[data-toast-id='toast']", text: "เพิ่ม สไปรท์ แก้วใหญ่ แล้ว (รวม 1)"))
       assert_has(session, css("#soda-sprite-cup-count", text: "1"))
 
       # after the timeout the hook hides it and pushes clear_toast → removed
-      assert_has(session, css("#toast", count: 0))
+      assert_has(session, css("[data-toast-id='toast']", count: 0))
       assert_has(session, css("#soda-sprite-cup-count", text: "1"))
     end
 
@@ -127,17 +127,17 @@ defmodule SanehRoiRosWeb.Features.UIComponentsTest do
       session = open_gallery(session, "?toast_ms=1500")
 
       session |> click_centered("#soda-coke-can")
-      assert_has(session, css("#toast", text: "รวม 3"))
+      assert_has(session, css("[data-toast-id='toast']", text: "รวม 3"))
 
       Process.sleep(900)
       session |> click_centered("#soda-coke-can")
-      assert_has(session, css("#toast", text: "รวม 4"))
+      assert_has(session, css("[data-toast-id='toast']", text: "รวม 4"))
 
       # 900ms after the second tap the first timer would have fired already
       Process.sleep(900)
-      assert_has(session, css("#toast", text: "รวม 4"))
+      assert_has(session, css("[data-toast-id='toast']", text: "รวม 4"))
 
-      assert_has(session, css("#toast", count: 0))
+      assert_has(session, css("[data-toast-id='toast']", count: 0))
     end
 
     feature "the undo action reverts the add", %{session: session} do
@@ -146,9 +146,9 @@ defmodule SanehRoiRosWeb.Features.UIComponentsTest do
       session |> click_centered("#soda-coke-glass_bottle")
       assert_has(session, css("#soda-coke-glass_bottle-count", text: "1"))
 
-      session |> click_centered("#toast-action")
+      session |> click_centered("#toast-shown-action")
 
-      assert_has(session, css("#toast", count: 0))
+      assert_has(session, css("[data-toast-id='toast']", count: 0))
       assert_has(session, css("#soda-coke-glass_bottle-count", count: 0))
     end
 
@@ -157,8 +157,8 @@ defmodule SanehRoiRosWeb.Features.UIComponentsTest do
 
       session |> click_centered("#nav-settings")
 
-      assert_has(session, css("#toast", text: "ตั้งค่า เปิดได้เฉพาะเจ้าของร้าน"))
-      refute_has(session, css("#toast-action"))
+      assert_has(session, css("[data-toast-id='toast']", text: "ตั้งค่า เปิดได้เฉพาะเจ้าของร้าน"))
+      refute_has(session, css("#toast-shown-action"))
     end
   end
 end

@@ -11,8 +11,9 @@ defmodule SanehRoiRosUI.Controls do
   # ---------------------------------------------------------------- chip
 
   @doc ~S"""
-  Option chip. 44px tall; selected = primary fill with
-  `aria-pressed="true"`.
+  Option chip — ui-sdk's `<ui-toggle>` around a native button. 44px tall;
+  selected = primary fill with `aria-pressed="true"`. The tap is the
+  button's `phx-click`; the chip shows what the server renders.
 
   Radio vs. toggle behaviour of a group is decided by the LiveView. To send
   the option as the `value` param use the native `value` attribute, not
@@ -31,22 +32,25 @@ defmodule SanehRoiRosUI.Controls do
 
   def chip(assigns) do
     ~H"""
-    <button
-      type="button"
-      aria-pressed={to_string(@selected)}
-      class={[
-        "h-11 cursor-pointer rounded-md border-[1.5px] px-3.5 text-[15px] transition-colors duration-150",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        if(@selected,
-          do: "border-primary bg-primary font-semibold text-white",
-          else: "border-line bg-surface font-normal text-primary hover:bg-white"
-        ),
-        @class
-      ]}
-      {@rest}
-    >
-      {render_slot(@inner_block)}
-    </button>
+    <ui-toggle data-controlled pressed={@selected}>
+      <button
+        type="button"
+        aria-pressed={to_string(@selected)}
+        data-pressed={@selected}
+        class={[
+          "h-11 cursor-pointer rounded-md border-[1.5px] px-3.5 text-[15px] transition-colors duration-150",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          if(@selected,
+            do: "border-primary bg-primary font-semibold text-on-primary",
+            else: "border-border bg-surface font-normal text-primary hover:bg-surface-white"
+          ),
+          @class
+        ]}
+        {@rest}
+      >
+        {render_slot(@inner_block)}
+      </button>
+    </ui-toggle>
     """
   end
 
@@ -66,53 +70,59 @@ defmodule SanehRoiRosUI.Controls do
   @doc ~S"""
   Segmented control, e.g. ถ้วย / โคน or พนักงาน / ผู้จัดการ.
 
-  `options` is a list of `{value, label}` tuples or plain strings. Tapping an
-  option sends `on_select` with the option in the `value` param (the
-  button's native `value` attribute — a `phx-value-value` would be
-  overwritten by the button's empty `.value` in the browser).
+  ui-sdk's `<ui-segmented-control>`, so arrow keys move between options.
+  `options` is a list of `{value, label}` tuples or plain strings. Choosing an
+  option sends `on_select` with the option in the `value` param; the
+  control shows what the server renders.
 
       <UI.segment id="ice-cream-type" options={["ถ้วย", "โคน"]} value={@type} on_select="set_type" />
   """
   attr :id, :string, required: true
   attr :options, :list, required: true
   attr :value, :any, default: nil
-  attr :on_select, :any, default: nil, doc: "event name or `%JS{}`"
+  attr :on_select, :string, default: nil, doc: "event name"
   attr :target, :any, default: nil, doc: "`phx-target` for the event"
   attr :class, :any, default: nil
   attr :rest, :global
 
   def segment(assigns) do
-    assigns = assign(assigns, :options, Enum.map(assigns.options, &normalize_option/1))
+    assigns =
+      assigns
+      |> assign(:options, Enum.map(assigns.options, &normalize_option/1))
+      |> assign(:selected, assigns.value && to_string(assigns.value))
 
     ~H"""
-    <div
+    <ui-segmented-control
       id={@id}
-      role="group"
+      data-controlled
+      value={@selected}
+      phx-hook={@on_select && "UiChange"}
+      data-change="valuechange"
+      data-event={@on_select}
+      phx-target={@target}
       class={[
         "grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-sand p-1",
         @class
       ]}
       {@rest}
     >
-      <button
+      <ui-segmented-control-item
         :for={{value, label} <- @options}
         id={"#{@id}-#{value}"}
-        type="button"
-        aria-pressed={to_string(to_string(value) == to_string(@value))}
-        phx-click={@on_select}
         value={value}
-        phx-target={@target}
+        role="radio"
+        aria-checked={to_string(to_string(value) == @selected)}
+        data-checked={to_string(value) == @selected}
         class={[
-          "h-11 cursor-pointer rounded-sm border-0 text-[17px] transition-colors duration-150",
-          if(to_string(value) == to_string(@value),
-            do: "bg-primary font-bold text-white",
-            else: "bg-transparent text-muted hover:text-primary"
-          )
+          "flex h-11 cursor-pointer items-center justify-center rounded-sm text-[17px] text-text-muted",
+          "transition-colors duration-150 outline-none hover:text-primary",
+          "focus-visible:outline-2 focus-visible:outline-primary",
+          "data-checked:bg-primary data-checked:font-bold data-checked:text-on-primary"
         ]}
       >
         {label}
-      </button>
-    </div>
+      </ui-segmented-control-item>
+    </ui-segmented-control>
     """
   end
 
@@ -122,13 +132,12 @@ defmodule SanehRoiRosUI.Controls do
   # ---------------------------------------------------------------- stepper
 
   @doc ~S"""
-  Quantity stepper `[−] N [+]`. 124×44, or compact 36px with
-  `size={:sm}` (order summary).
+  Quantity stepper `[−] N [+]`, 124×44 (DrinksInline).
 
   - value 0: muted look
   - value above 0: active look (2px primary border)
-  - value at `min` (default 0): `−` is `aria-disabled` and sends nothing;
-    at `max`, the same for `+`
+  - buttons are primary on the cream surface at every count
+  - value at `min` (default 0): `−` is disabled; at `max`, `+` is
   - reducing to 0 means "remove this item" — handled by the LiveView
 
   Both buttons send `on_change` with `phx-value-delta` (`-1` / `1`) plus any
@@ -140,7 +149,6 @@ defmodule SanehRoiRosUI.Controls do
   attr :value, :integer, required: true
   attr :min, :integer, default: 0
   attr :max, :integer, default: nil
-  attr :size, :atom, values: [:md, :sm], default: :md
   attr :on_change, :any, default: nil, doc: "event name or `%JS{}`"
   attr :params, :map, default: %{}, doc: "extra `phx-value-*` params"
   attr :target, :any, default: nil
@@ -163,68 +171,63 @@ defmodule SanehRoiRosUI.Controls do
       data-active={@active}
       class={[
         "flex flex-none items-center overflow-hidden transition-colors duration-150",
-        if(@size == :sm, do: "h-9 w-auto rounded-sm", else: "h-11 w-[124px] rounded-md"),
-        if(@active,
-          do: "border-2 border-primary bg-white",
-          else: "border-[1.5px] border-line bg-surface"
-        ),
+        "h-11 w-[124px] rounded-md",
+        "bg-surface",
+        if(@active, do: "border-2 border-primary", else: "border-[1.5px] border-border"),
         @class
       ]}
     >
-      <button
-        id={"#{@id}-minus"}
-        type="button"
-        aria-label="ลด"
-        aria-disabled={to_string(@at_min)}
-        phx-click={if(!@at_min, do: @on_change)}
-        phx-value-delta="-1"
-        phx-target={@target}
-        class={[
-          "h-full border-0 p-0 text-[20px] font-bold",
-          if(@size == :sm, do: "w-9", else: "w-10"),
-          if(@at_min,
-            do: "cursor-default bg-transparent text-disabled-soft",
-            else: "cursor-pointer bg-minus text-brown active:brightness-95"
-          )
-        ]}
-        {@values}
-      >
-        −
-      </button>
+      <ui-button disabled={@at_min}>
+        <button
+          id={"#{@id}-minus"}
+          type="button"
+          aria-label="ลด"
+          disabled={@at_min}
+          phx-click={@on_change}
+          phx-value-delta="-1"
+          phx-target={@target}
+          class={step_button_class()}
+          {@values}
+        >
+          −
+        </button>
+      </ui-button>
       <span
         id={"#{@id}-value"}
         aria-live="polite"
         class={[
-          "flex-1 text-center text-[17px]",
-          @size == :sm && "min-w-[18px]",
-          if(@active, do: "font-bold text-primary", else: "font-semibold text-disabled")
+          "flex-1 text-center text-[17px] text-primary",
+          if(@value > 0, do: "font-bold", else: "font-semibold")
         ]}
       >
         {@value}
       </span>
-      <button
-        id={"#{@id}-plus"}
-        type="button"
-        aria-label="เพิ่ม"
-        aria-disabled={to_string(@at_max)}
-        phx-click={if(!@at_max, do: @on_change)}
-        phx-value-delta="1"
-        phx-target={@target}
-        class={[
-          "h-full cursor-pointer p-0 text-[20px] font-bold active:brightness-95",
-          if(@size == :sm, do: "w-9", else: "w-10"),
-          if(@active,
-            do: "border-0 bg-primary text-white",
-            else: "border-0 border-l-[1.5px] border-l-line bg-white text-primary"
-          ),
-          @at_max && "cursor-default opacity-50"
-        ]}
-        {@values}
-      >
-        +
-      </button>
+      <ui-button disabled={@at_max}>
+        <button
+          id={"#{@id}-plus"}
+          type="button"
+          aria-label="เพิ่ม"
+          disabled={@at_max}
+          phx-click={@on_change}
+          phx-value-delta="1"
+          phx-target={@target}
+          class={step_button_class()}
+          {@values}
+        >
+          +
+        </button>
+      </ui-button>
     </div>
     """
+  end
+
+  defp step_button_class do
+    [
+      "flex-none cursor-pointer border-0 bg-transparent p-0 text-primary transition-colors",
+      "hover:bg-primary-tint active:bg-primary-tint",
+      "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-disabled-soft",
+      "h-full w-10 text-[20px] font-bold"
+    ]
   end
 
   # ---------------------------------------------------------------- price grid
@@ -245,25 +248,27 @@ defmodule SanehRoiRosUI.Controls do
 
   def tally_button(assigns) do
     ~H"""
-    <button
-      id={@id}
-      type="button"
-      data-ordered={@count > 0}
-      class={[
-        "relative flex h-12 w-[76px] flex-none cursor-pointer flex-col items-center justify-center",
-        "rounded-md p-0 leading-[1.15] text-primary transition-colors duration-150 active:scale-[0.97]",
-        if(@count > 0,
-          do: "border-2 border-primary bg-white",
-          else: "border-[1.5px] border-line bg-surface hover:bg-white"
-        ),
-        @class
-      ]}
-      {@rest}
-    >
-      <span :if={@label} class="text-[12px] text-muted">{@label}</span>
-      <span class="text-[17px] font-bold">{@price}</span>
-      <.count_badge :if={@count > 0} id={@id && "#{@id}-count"} count={@count} />
-    </button>
+    <ui-button>
+      <button
+        id={@id}
+        type="button"
+        data-ordered={@count > 0}
+        class={[
+          "relative flex h-12 w-[76px] flex-none cursor-pointer flex-col items-center justify-center",
+          "rounded-md p-0 leading-[1.15] text-primary transition-colors duration-150 active:scale-[0.97]",
+          if(@count > 0,
+            do: "border-2 border-primary bg-surface-white",
+            else: "border-[1.5px] border-border bg-surface hover:bg-surface-white"
+          ),
+          @class
+        ]}
+        {@rest}
+      >
+        <span :if={@label} class="text-[12px] text-text-muted">{@label}</span>
+        <span class="text-[17px] font-bold">{@price}</span>
+        <.count_badge :if={@count > 0} id={@id && "#{@id}-count"} count={@count} />
+      </button>
+    </ui-button>
     """
   end
 
@@ -277,7 +282,7 @@ defmodule SanehRoiRosUI.Controls do
       id={@id}
       class={[
         "absolute -top-[7px] -right-1.5 flex h-[22px] min-w-[22px] items-center justify-center",
-        "rounded-full bg-primary px-[5px] text-[12.5px] font-bold text-white"
+        "rounded-full bg-primary px-[5px] text-[12.5px] font-bold text-on-primary"
       ]}
     >
       {@count}
@@ -321,7 +326,7 @@ defmodule SanehRoiRosUI.Controls do
   def col_head(assigns) do
     ~H"""
     <span class="flex h-[34px] w-[124px] flex-none items-center justify-center gap-1.5 rounded-sm bg-primary-tint text-[18px] font-bold">
-      {@label}<small :if={@price} class="text-[15px] font-semibold text-muted">{@price}</small>
+      {@label}<small :if={@price} class="text-[15px] font-semibold text-text-muted">{@price}</small>
     </span>
     """
   end
@@ -329,93 +334,91 @@ defmodule SanehRoiRosUI.Controls do
   # ---------------------------------------------------------------- switch
 
   @doc ~S"""
-  On/off switch — `role="switch"` with `aria-checked`.
+  On/off switch — ui-sdk's `<ui-switch>`. The server owns the state: a tap
+  sends `on_change` (with any `phx-value-*` and `value`, the requested state)
+  and the switch moves when the LiveView re-renders `checked`.
 
-  The track is 52×30. Set `touch` to wrap it in a transparent 64×44 button so
-  the tap target meets the 44px minimum (e.g. list rows).
+  The track is 52×30. Set `touch` to give it a transparent 64×44 tap target
+  so it meets the 44px minimum (e.g. list rows).
 
-      <UI.switch id="takeaway" checked={@takeaway} phx-click="toggle_takeaway" aria-label="ใส่ถุงกลับบ้าน" />
+      <UI.switch id="takeaway" checked={@takeaway} on_change="toggle_takeaway" aria-label="ใส่ถุงกลับบ้าน" />
   """
-  attr :id, :string, default: nil
+  attr :id, :string, required: true
   attr :checked, :boolean, default: false
+  attr :on_change, :string, default: nil, doc: "event pushed when tapped"
   attr :touch, :boolean, default: false, doc: "64×44 tap target around the track"
   attr :class, :any, default: nil
-  attr :rest, :global, include: ~w(disabled name value)
-
-  def switch(%{touch: true} = assigns) do
-    ~H"""
-    <button
-      id={@id}
-      type="button"
-      role="switch"
-      aria-checked={to_string(@checked)}
-      class={[
-        "group flex h-11 w-16 flex-none cursor-pointer items-center justify-center border-0 bg-transparent p-0",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        @class
-      ]}
-      {@rest}
-    >
-      <span class={[
-        "flex h-[30px] w-[52px] items-center rounded-full p-[3px] transition-colors duration-200",
-        if(@checked, do: "bg-primary", else: "bg-switch-off")
-      ]}>
-        <span class={[
-          "block size-6 rounded-full bg-white shadow-sm transition-transform duration-200",
-          @checked && "translate-x-[22px]"
-        ]} />
-      </span>
-    </button>
-    """
-  end
+  attr :rest, :global, include: ~w(disabled name value phx-target)
 
   def switch(assigns) do
     ~H"""
-    <button
+    <ui-switch
       id={@id}
-      type="button"
+      data-controlled
+      checked={@checked}
+      data-checked={@checked}
       role="switch"
       aria-checked={to_string(@checked)}
+      phx-hook={@on_change && "UiChange"}
+      data-change="checkedchange"
+      data-event={@on_change}
       class={[
-        "flex h-[30px] w-[52px] flex-none cursor-pointer items-center rounded-full border-0 p-[3px]",
-        "transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
-        if(@checked, do: "bg-primary", else: "bg-switch-off"),
+        "group flex flex-none cursor-pointer items-center outline-none",
+        "data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        if(@touch, do: "h-11 w-16 justify-center", else: "h-[30px] w-[52px] rounded-full"),
+        "focus-visible:[&>span]:outline-2 focus-visible:[&>span]:outline-offset-2 focus-visible:[&>span]:outline-primary",
         @class
       ]}
       {@rest}
     >
       <span class={[
-        "block size-6 rounded-full bg-white shadow-sm transition-transform duration-200",
-        @checked && "translate-x-[22px]"
-      ]} />
-    </button>
+        "flex h-[30px] w-[52px] flex-none items-center rounded-full bg-switch-off p-[3px]",
+        "transition-colors duration-200 group-data-checked:bg-primary"
+      ]}>
+        <ui-switch-thumb
+          data-checked={@checked}
+          class={[
+            "block size-6 rounded-full bg-surface-white shadow-sm transition-transform duration-200",
+            "data-checked:translate-x-[22px]"
+          ]}
+        >
+        </ui-switch-thumb>
+      </span>
+    </ui-switch>
     """
   end
 
   @doc ~S"""
   Card row with a title, optional subtitle and a trailing switch.
-  Extra attributes (e.g. `phx-click`) are forwarded to the switch.
+  `on_change` and extra attributes (e.g. `phx-value-*`) go to the switch.
 
-      <UI.switch_row id="bag" title="ใส่ถุงกลับบ้าน" subtitle="ชามนี้" checked={@bag} phx-click="toggle_bag" />
+      <UI.switch_row id="bag" title="ใส่ถุงกลับบ้าน" subtitle="ชามนี้" checked={@bag} on_change="toggle_bag" />
   """
   attr :id, :string, required: true
   attr :title, :string, required: true
   attr :subtitle, :string, default: nil
   attr :checked, :boolean, default: false
+  attr :on_change, :string, default: nil
   attr :class, :any, default: nil
-  attr :rest, :global, include: ~w(disabled name value)
+  attr :rest, :global, include: ~w(disabled name value phx-target)
 
   def switch_row(assigns) do
     ~H"""
     <div class={[
-      "flex items-center gap-3 rounded-xl border-[1.5px] border-line-soft bg-surface py-3 pr-3 pl-4",
+      "flex items-center gap-3 rounded-xl border-[1.5px] border-border-soft bg-surface py-3 pr-3 pl-4",
       @class
     ]}>
       <div class="flex flex-1 flex-col gap-0.5">
         <b id={"#{@id}-label"} class="text-[16px]">{@title}</b>
-        <small :if={@subtitle} class="text-[13px] text-muted">{@subtitle}</small>
+        <small :if={@subtitle} class="text-[13px] text-text-muted">{@subtitle}</small>
       </div>
-      <.switch id={@id} checked={@checked} aria-labelledby={"#{@id}-label"} {@rest} />
+      <.switch
+        id={@id}
+        checked={@checked}
+        on_change={@on_change}
+        aria-labelledby={"#{@id}-label"}
+        {@rest}
+      />
     </div>
     """
   end

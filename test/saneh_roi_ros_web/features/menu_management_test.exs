@@ -85,7 +85,7 @@ defmodule SanehRoiRosWeb.Features.MenuManagementTest do
 
     # saved: back on the list of its category, with a toast
     assert_has(session, css(".phx-connected #menu-manage"))
-    assert_has(session, css("#toast"))
+    assert_has(session, css("[data-toast-id='toast']"))
     [item] = Menu.list_items(noodles.id)
     assert item.name == "เย็นตาโฟ"
     assert Enum.map(item.price_variants, &{&1.name, &1.price}) == [{"ธรรมดา", 50}, {"พิเศษ", 60}]
@@ -152,7 +152,7 @@ defmodule SanehRoiRosWeb.Features.MenuManagementTest do
     click_centered(session, switch)
     assert_has(session, css("#items-#{item.id}[data-sold-out]"))
     assert_has(session, css("#{switch}[aria-checked='false']"))
-    assert_has(session, css("#toast-action"))
+    assert_has(session, css("#toast-shown-action"))
     assert Menu.sold_out?(Menu.get_item!(item.id), Menu.today())
 
     [regular, _special] = item.price_variants
@@ -188,7 +188,7 @@ defmodule SanehRoiRosWeb.Features.MenuManagementTest do
     click_centered(session, "#items-#{item.id}-switch")
     assert_has(session, css("#items-#{item.id}[data-sold-out]"))
 
-    click_centered(session, "#toast-action")
+    click_centered(session, "#toast-shown-action")
     assert_has(session, css("#items-#{item.id}[data-sold-out]", count: 0))
     assert_has(session, css("#items-#{item.id}-switch[aria-checked='true']"))
     refute Menu.sold_out?(Menu.get_item!(item.id), Menu.today())

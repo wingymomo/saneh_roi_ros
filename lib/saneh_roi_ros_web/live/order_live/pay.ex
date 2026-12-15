@@ -159,14 +159,14 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
             subtitle={subtitle(@queues)}
             size={:xl}
             back={~p"/tables/#{@table.number}"}
-            class="border-b border-line-soft pb-2"
+            class="border-b border-border-soft pb-2"
             inner_class={column()}
           />
         </:top>
 
         <section
           id="bill"
-          class="rounded-xl border-[1.5px] border-line-soft bg-surface px-3.5 pt-1 pb-2.5"
+          class="rounded-xl border-[1.5px] border-border-soft bg-surface px-3.5 pt-1 pb-2.5"
         >
           <div
             id="bill-lines"
@@ -178,7 +178,7 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
                 <span class="text-[15px] font-semibold">
                   {row.line.item_name}<span :if={row.line.quantity > 1}> ×{row.line.quantity}</span>
                 </span>
-                <span class="text-[13px] text-muted">{line_caption(row)}</span>
+                <span class="text-[13px] text-text-muted">{line_caption(row)}</span>
               </div>
               <span class="flex-none text-[15px] font-semibold">{OrderItem.total(row.line)}</span>
             </div>
@@ -198,7 +198,7 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
             options={[{"cash", "เงินสด"}, {"promptpay", "โอน / QR"}]}
             value={@method}
             on_select="method"
-            class="rounded-[14px] [&>button]:h-12 [&>button]:text-[16px]"
+            class="rounded-[14px] *:h-12 *:text-[16px]"
           />
 
           <section :if={@method == :cash} id="cash-panel" class="flex flex-col gap-2">
@@ -247,18 +247,18 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
           <section
             :if={@method == :promptpay && @qr}
             id="transfer-panel"
-            class="flex flex-col items-center gap-2 rounded-[14px] border-[1.5px] border-line-soft bg-white p-3.5"
+            class="flex flex-col items-center gap-2 rounded-[14px] border-[1.5px] border-border-soft bg-surface-white p-3.5"
           >
-            <span class="text-[14px] font-bold text-muted">ให้ลูกค้าสแกนจ่าย · พร้อมเพย์</span>
+            <span class="text-[14px] font-bold text-text-muted">ให้ลูกค้าสแกนจ่าย · พร้อมเพย์</span>
             <img
               id="pay-qr"
               src={@qr}
               alt={"QR พร้อมเพย์ #{@total} บาท"}
               data-amount={@total}
-              class="w-full max-w-[220px] rounded-[8px] border border-line-soft md:max-w-[260px]"
+              class="w-full max-w-[220px] rounded-[8px] border border-border-soft md:max-w-[260px]"
             />
             <b id="pay-qr-amount" class="text-[26px]">{@total} บาท</b>
-            <span class="text-[13px] text-muted">QR ใส่ยอดให้แล้ว · ลูกค้าไม่ต้องพิมพ์ยอดเอง</span>
+            <span class="text-[13px] text-text-muted">QR ใส่ยอดให้แล้ว · ลูกค้าไม่ต้องพิมพ์ยอดเอง</span>
           </section>
 
           <UI.hint :if={@method == :promptpay && !@qr} id="promptpay-unset">
@@ -307,8 +307,8 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
       class={[
         "h-[52px] cursor-pointer rounded-md bg-surface text-[17px] font-bold transition-[border-color,background-color,transform] duration-150 active:scale-[0.97]",
         if(@selected,
-          do: "border-2 border-primary bg-white",
-          else: "border-[1.5px] border-line hover:border-primary"
+          do: "border-2 border-primary bg-surface-white",
+          else: "border-[1.5px] border-border hover:border-primary"
         )
       ]}
     >

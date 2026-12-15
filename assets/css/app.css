@@ -4,6 +4,7 @@
 /* Brand font (IBM Plex Sans Thai) — must stay before every other rule */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap");
 
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss" source(none);
 @import "phoenix-colocated/saneh_roi_ros/colocated.css";
 @source "../css";
@@ -17,85 +18,12 @@
    The heroicons installation itself is managed by your mix.exs */
 @plugin "../vendor/heroicons";
 
-/* daisyUI Tailwind Plugin. */
-@plugin "daisyui/packages/bundle/daisyui" {
-  themes: false;
-}
-
-/* daisyUI theme plugin.
-  We ship with two themes, a light one inspired on Phoenix colors and a dark one inspired
-  on Elixir colors. Build your own at: https://daisyui.com/theme-generator/ */
-@plugin "daisyui/packages/bundle/daisyui-theme" {
-  name: "dark";
-  default: false;
-  prefersdark: true;
-  color-scheme: "dark";
-  --color-base-100: oklch(30.33% 0.016 252.42);
-  --color-base-200: oklch(25.26% 0.014 253.1);
-  --color-base-300: oklch(20.15% 0.012 254.09);
-  --color-base-content: oklch(97.807% 0.029 256.847);
-  /* Brand primary. daisyUI themes
-     are applied after Tailwind's @theme layer, so they must agree on it. */
-  --color-primary: #054C4C;
-  --color-primary-content: #FFFFFF;
-  --color-secondary: oklch(58% 0.233 277.117);
-  --color-secondary-content: oklch(96% 0.018 272.314);
-  --color-accent: oklch(60% 0.25 292.717);
-  --color-accent-content: oklch(96% 0.016 293.756);
-  --color-neutral: oklch(37% 0.044 257.287);
-  --color-neutral-content: oklch(98% 0.003 247.858);
-  --color-info: oklch(58% 0.158 241.966);
-  --color-info-content: oklch(97% 0.013 236.62);
-  --color-success: oklch(60% 0.118 184.704);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.21875rem;
-  --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
-  --noise: 0;
-}
-
-@plugin "daisyui/packages/bundle/daisyui-theme" {
-  name: "light";
-  default: true;
-  prefersdark: false;
-  color-scheme: "light";
-  --color-base-100: oklch(98% 0 0);
-  --color-base-200: oklch(96% 0.001 286.375);
-  --color-base-300: oklch(92% 0.004 286.32);
-  --color-base-content: oklch(21% 0.006 285.885);
-  /* Brand primary — keep in sync with @theme below */
-  --color-primary: #054C4C;
-  --color-primary-content: #FFFFFF;
-  --color-secondary: oklch(55% 0.027 264.364);
-  --color-secondary-content: oklch(98% 0.002 247.839);
-  --color-accent: oklch(0% 0 0);
-  --color-accent-content: oklch(100% 0 0);
-  --color-neutral: oklch(44% 0.017 285.786);
-  --color-neutral-content: oklch(98% 0 0);
-  --color-info: oklch(62% 0.214 259.815);
-  --color-info-content: oklch(97% 0.014 254.604);
-  --color-success: oklch(70% 0.14 182.503);
-  --color-success-content: oklch(98% 0.014 180.72);
-  --color-warning: oklch(66% 0.179 58.318);
-  --color-warning-content: oklch(98% 0.022 95.277);
-  --color-error: oklch(58% 0.253 17.585);
-  --color-error-content: oklch(96% 0.015 12.422);
-  --radius-selector: 0.25rem;
-  --radius-field: 0.25rem;
-  --radius-box: 0.5rem;
-  --size-selector: 0.21875rem;
-  --size-field: 0.21875rem;
-  --border: 1.5px;
-  --depth: 1;
-  --noise: 0;
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
 }
 
 /* Add variants based on LiveView classes */
@@ -103,8 +31,6 @@
 @custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
 @custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
 
-/* Use the data attribute for dark mode  */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 /* Make LiveView wrapper divs transparent for layout */
 [data-phx-session], [data-phx-teleported-src] { display: contents }
@@ -120,31 +46,37 @@
   --color-primary: #054C4C;
   --color-primary-hover: #033636;
   --color-primary-tint: #DDEBE9;
+  --color-on-primary: #FFFFFF;
   --color-bg: #FCF5E6;
   --color-surface: #FFFAF0;
+  --color-surface-white: #FFFFFF;
   --color-sand: #F1E6C4;
-  --color-photo: #F5EBCF;
-  --color-line: #DCC489;
-  --color-line-soft: #E6D6A6;
+  --color-photo-placeholder: #F5EBCF;
+  --color-border: #DCC489;
+  --color-border-soft: #E6D6A6;
   --color-divider: #EFE3BF;
-  --color-line-dashed: #C9AE6A;
+  --color-border-dashed: #C9AE6A;
   --color-switch-off: #D9CBA0;
-  --color-muted: #4A6462;
-  --color-icon: #8A8A72;
+  --color-text: #054C4C;
+  --color-text-muted: #4A6462;
+  --color-icon-muted: #8A8A72;
   --color-handle: #A9A27F;
-  --color-note: #4A4630;
+  --color-note-text: #4A4630;
+  --color-wait-bg: #F2C46B;
+  --color-wait-border: #E0A93A;
+  --color-wait-text: #3D2E0A;
+  --color-multi-tag-bg: #F3E9CC;
+  --color-multi-tag-text: #6B5A22;
+  --color-danger: #A4432C;
+  /* Below: colors the artboards use that the Colors board doesn't name */
   --color-disabled: #B9B39A;
   --color-disabled-soft: #C9BC94;
-  --color-wait: #F2C46B;
-  --color-wait-line: #E0A93A;
-  --color-wait-ink: #3D2E0A;
-  --color-multi: #F3E9CC;
-  --color-multi-ink: #6B5A22;
   --color-brown: #8A4B12;
   --color-note-bg: #FBEFD6;
   --color-minus: #FFF3E0;
   --color-soldout: #EFE7D2;
-  --color-danger: #A4432C;
+  --color-danger-soft: #FFF4F0;
+  --color-danger-text: #6E2A18;
 
   --radius-sm: 10px;
   --radius-md: 12px;
@@ -155,6 +87,10 @@
   --shadow-bar: 0 6px 18px rgba(5, 76, 76, 0.25);
   --shadow-header: 0 4px 12px rgba(5, 76, 76, 0.08);
 }
+
+/* ui-sdk wrappers around a native button or label lay out as if absent, so
+   the button inside is the flex or grid item. */
+ui-button, ui-toggle { display: contents; }
 
 /* Category tabs, compact mode (set by the .CategoryTabs hook): one swipeable
    row with no scrollbar (no edge fade). */

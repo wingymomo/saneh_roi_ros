@@ -43,7 +43,7 @@ defmodule SanehRoiRosWeb.Features.RolesTest do
     end
 
     click_centered(session, "#bottom-nav-menu")
-    assert_has(session, css("#toast"))
+    assert_has(session, css("[data-toast-id='toast']"))
     assert current_path(session) == "/"
 
     # ordering itself is open to staff
@@ -67,7 +67,7 @@ defmodule SanehRoiRosWeb.Features.RolesTest do
     await_live(session, "menu-manage")
 
     click_centered(session, "#bottom-nav-sales")
-    assert_has(session, css("#toast"))
+    assert_has(session, css("[data-toast-id='toast']"))
     assert current_path(session) == "/menu"
 
     visit_live(session, "/menu/#{item.id}/edit", "menu-form")
@@ -87,7 +87,7 @@ defmodule SanehRoiRosWeb.Features.RolesTest do
     end
 
     click_centered(session, "#bottom-nav-sales")
-    assert_has(session, css("#toast", text: "ยอดขาย ยังไม่เปิดใช้งาน"))
+    assert_has(session, css("[data-toast-id='toast']", text: "ยอดขาย ยังไม่เปิดใช้งาน"))
     assert current_path(session) == "/"
 
     visit_live(session, "/menu/#{item.id}/edit", "menu-form")

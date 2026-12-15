@@ -81,7 +81,6 @@ defmodule SanehRoiRosWeb.Toast do
   attr :toast, :map, default: nil
   attr :id, :string, default: "toast"
   attr :duration, :integer, default: 4000
-  attr :position, :atom, default: :fixed
 
   def app_toast(assigns) do
     ~H"""
@@ -90,7 +89,6 @@ defmodule SanehRoiRosWeb.Toast do
       id={@id}
       key={@toast.key}
       duration={@duration}
-      position={@position}
       action={@toast.action}
       on_action={@toast.on_action}
       on_dismiss="toast_dismiss"

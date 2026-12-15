@@ -40,7 +40,7 @@ defmodule SanehRoiRosUI.LayoutTest do
 
       assert attr(doc, "#a", "data-variant") == "base"
       assert "bg-surface" in classes(doc, "#a")
-      assert "bg-white" in classes(doc, "#b")
+      assert "bg-surface-white" in classes(doc, "#b")
       assert "border-2" in classes(doc, "#c")
       assert "border-primary" in classes(doc, "#c")
     end
@@ -92,7 +92,7 @@ defmodule SanehRoiRosUI.LayoutTest do
       assert has?(doc, "div#r")
       refute has?(doc, "button#r")
       refute has?(doc, "button button")
-      assert has?(doc, "div#r button#sw")
+      assert has?(doc, "div#r ui-switch#sw")
       assert attr(doc, "#r", "data-soldout") == ""
       assert "bg-soldout" in classes(doc, "#r")
       assert text(doc, "#r b") =~ "หมดวันนี้"
@@ -110,7 +110,7 @@ defmodule SanehRoiRosUI.LayoutTest do
       <UI.note_tag id="n">หมายเหตุ: แยกน้ำ</UI.note_tag>
       """)
 
-    assert text(doc, "span.text-muted") == "จัดการพนักงาน"
+    assert text(doc, "span.text-text-muted") == "จัดการพนักงาน"
     assert "bg-sand" in classes(doc, "#h")
     assert "text-brown" in classes(doc, "#n")
   end
@@ -150,7 +150,10 @@ defmodule SanehRoiRosUI.LayoutTest do
         """)
 
       assert attr(doc, "#t", "phx-hook") =~ "Toast"
-      assert attr(doc, "#t", "role") == "status"
+      assert attr(doc, "#t", "hidden") == ""
+      assert attr(doc, "#t", "data-region") == "t-region"
+      assert attr(doc, "ui-toast-region#t-region", "phx-update") == "ignore"
+      assert has?(doc, "#t-region template")
       assert attr(doc, "#t", "data-key") == "k1"
       assert attr(doc, "#t", "data-duration") == "2000"
       assert attr(doc, "#t", "data-on-dismiss") == "clear"

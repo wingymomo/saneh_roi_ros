@@ -29,8 +29,8 @@ defmodule SanehRoiRosWeb.Login do
       class={[
         "flex h-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl transition-colors duration-150",
         if(@selected,
-          do: "border-2 border-primary bg-primary text-white",
-          else: "border-[1.5px] border-line bg-surface text-primary hover:bg-white"
+          do: "border-2 border-primary bg-primary text-on-primary",
+          else: "border-[1.5px] border-border bg-surface text-primary hover:bg-surface-white"
         ),
         @class
       ]}
@@ -38,7 +38,7 @@ defmodule SanehRoiRosWeb.Login do
     >
       <span class={[
         "flex size-10 items-center justify-center rounded-full text-[17px] font-bold",
-        if(@selected, do: "bg-white text-primary", else: "bg-primary-tint text-primary")
+        if(@selected, do: "bg-surface-white text-primary", else: "bg-primary-tint text-primary")
       ]}>
         {String.first(@name)}
       </span>
@@ -46,9 +46,9 @@ defmodule SanehRoiRosWeb.Login do
       <small class={[
         "text-[12px] font-semibold",
         cond do
-          @selected -> "text-white opacity-85"
+          @selected -> "text-on-primary opacity-85"
           @role == :manager -> "text-brown"
-          true -> "text-muted"
+          true -> "text-text-muted"
         end
       ]}>
         {RoleTag.role_label(@role)}
@@ -82,7 +82,7 @@ defmodule SanehRoiRosWeb.Login do
         data-filled={i <= @filled}
         class={[
           "size-[18px] rounded-full border-2 transition-colors duration-150",
-          if(i <= @filled, do: "border-primary bg-primary", else: "border-line-dashed")
+          if(i <= @filled, do: "border-primary bg-primary", else: "border-border-dashed")
         ]}
       />
     </div>
@@ -165,8 +165,8 @@ defmodule SanehRoiRosWeb.Login do
 
   defp key_class do
     [
-      "h-16 cursor-pointer rounded-xl border-[1.5px] border-line bg-surface text-[26px] font-semibold text-primary",
-      "transition-[background-color,transform] duration-100 hover:bg-white active:scale-[0.96] active:bg-sand",
+      "h-16 cursor-pointer rounded-xl border-[1.5px] border-border bg-surface text-[26px] font-semibold text-primary",
+      "transition-[background-color,transform] duration-100 hover:bg-surface-white active:scale-[0.96] active:bg-sand",
       "disabled:cursor-not-allowed disabled:opacity-50"
     ]
   end

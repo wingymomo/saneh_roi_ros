@@ -75,13 +75,13 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
   end
 
   test "segment switches value", %{view: view} do
-    view |> element("#cone-โคน") |> render_click()
-    assert has_element?(view, "#cone-โคน[aria-pressed=true]")
-    assert has_element?(view, "#cone-ถ้วย[aria-pressed=false]")
+    ui_change(view, "#cone", "โคน")
+    assert has_element?(view, "#cone-โคน[aria-checked=true]")
+    assert has_element?(view, "#cone-ถ้วย[aria-checked=false]")
   end
 
   test "stepper counts up from zero and back down to zero", %{view: view} do
-    assert has_element?(view, "#step-bottle-minus[aria-disabled=true]")
+    assert has_element?(view, "#step-bottle-minus[disabled]")
 
     view |> element("#step-bottle-plus") |> render_click()
     assert has_element?(view, "#step-bottle-value", "1")
@@ -90,28 +90,28 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
     view |> element("#step-bottle-minus") |> render_click()
     assert has_element?(view, "#step-bottle-value", "0")
     refute has_element?(view, "#step-bottle[data-active]")
-    assert has_element?(view, "#step-bottle-minus[aria-disabled=true]")
+    assert has_element?(view, "#step-bottle-minus[disabled]")
   end
 
   test "stepper with min=1 stops at 1", %{view: view} do
     assert has_element?(view, "#step-bowls[data-active]")
-    assert has_element?(view, "#step-bowls-minus[aria-disabled=true]")
+    assert has_element?(view, "#step-bowls-minus[disabled]")
 
     view |> element("#step-bowls-plus") |> render_click()
     assert has_element?(view, "#step-bowls-value", "2")
-    assert has_element?(view, "#step-bowls-minus[aria-disabled=false]")
+    assert has_element?(view, "#step-bowls-minus:not([disabled])")
 
     view |> element("#step-bowls-minus") |> render_click()
     assert has_element?(view, "#step-bowls-value", "1")
-    assert has_element?(view, "#step-bowls-minus[aria-disabled=true]")
+    assert has_element?(view, "#step-bowls-minus[disabled]")
   end
 
   test "stepper at max cannot go higher but can go down", %{view: view} do
-    assert has_element?(view, "#step-eggs-plus[aria-disabled=true]")
+    assert has_element?(view, "#step-eggs-plus[disabled]")
 
     view |> element("#step-eggs-minus") |> render_click()
     assert has_element?(view, "#step-eggs-value", "2")
-    assert has_element?(view, "#step-eggs-plus[aria-disabled=false]")
+    assert has_element?(view, "#step-eggs-plus:not([disabled])")
   end
 
   test "tally button label example shows real quotes, not &quot;", %{view: view} do
@@ -163,13 +163,13 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
 
   test "switches toggle aria-checked", %{view: view} do
     assert has_element?(view, "#switch-bag[aria-checked=false]")
-    view |> element("#switch-bag") |> render_click()
+    ui_change(view, "#switch-bag")
     assert has_element?(view, "#switch-bag[aria-checked=true]")
   end
 
   test "sold-out row reopens with its switch", %{view: view} do
     assert has_element?(view, "#row-soldout[data-soldout]")
-    view |> element("#switch-soldout") |> render_click()
+    ui_change(view, "#switch-soldout")
     refute has_element?(view, "#row-soldout[data-soldout]")
   end
 
@@ -180,7 +180,7 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
     assert has_element?(view, "#toast", "ยอดขาย เปิดได้เฉพาะเจ้าของร้าน")
     refute has_element?(view, "#toast-action")
 
-    view |> element("#nav-role-owner") |> render_click()
+    ui_change(view, "#nav-role", "owner")
     assert has_element?(view, "#nav-menu[href='/menu']")
 
     # The owner may open ยอดขาย, but its page is not built yet.

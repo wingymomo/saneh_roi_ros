@@ -13,10 +13,12 @@ defmodule SanehRoiRosWeb.CategoryTabs do
   Category tabs — one component for every ordering page, fixed order of 7:
   #{Enum.join(@categories, " · ")}.
 
-  Normally the tabs wrap onto two rows. Once the page is scrolled down past
-  ~40px the `.CategoryTabs` hook switches them to a compact sticky single
-  row (swipeable, no scrollbar, active tab kept in view). Back at the top they
-  expand again. The compact state survives LiveView patches.
+  The tabs are a ui-sdk `<ui-toggle-group>` (arrow keys move between them);
+  a tap is the button's `phx-click`. Normally the tabs wrap onto two rows.
+  Once the page is scrolled down past ~40px the `.CategoryTabs` hook switches
+  them to a compact sticky single row (swipeable, no scrollbar, active tab
+  kept in view). Back at the top they expand again. The compact state
+  survives LiveView patches.
 
   `position: sticky` only works inside its parent box, so render the tabs as
   a direct child of the page column (e.g. in `<UI.screen>`'s `:top` slot), not
@@ -41,32 +43,39 @@ defmodule SanehRoiRosWeb.CategoryTabs do
       phx-hook=".CategoryTabs"
       data-threshold={@threshold}
       class={[
-        "category-tabs relative z-10 flex flex-wrap gap-1.5 border-b border-line-soft bg-bg px-4 pt-0.5 pb-3",
+        "category-tabs relative z-10 flex flex-wrap gap-1.5 border-b border-border-soft bg-bg px-4 pt-0.5 pb-3",
         "data-compact:sticky data-compact:top-0 data-compact:flex-nowrap data-compact:overflow-x-auto",
         "data-compact:pt-2 data-compact:shadow-header",
         @class
       ]}
       {@rest}
     >
-      <button
-        :for={{category, index} <- Enum.with_index(@categories)}
-        id={"#{@id}-#{index}"}
-        type="button"
-        aria-pressed={to_string(category == @active)}
-        phx-click={@on_select}
-        phx-value-category={category}
-        phx-target={@target}
-        class={[
-          "h-[38px] flex-none cursor-pointer rounded-full border-[1.5px] px-3.5 text-[15px] whitespace-nowrap",
-          "transition-colors duration-150",
-          if(category == @active,
-            do: "border-primary bg-primary font-bold text-white",
-            else: "border-line bg-surface font-medium text-primary hover:bg-white"
-          )
-        ]}
-      >
-        {category}
-      </button>
+      <ui-toggle-group data-controlled value={@active} class="contents">
+        <ui-toggle
+          :for={{category, index} <- Enum.with_index(@categories)}
+          value={category}
+        >
+          <button
+            id={"#{@id}-#{index}"}
+            type="button"
+            aria-pressed={to_string(category == @active)}
+            data-pressed={category == @active}
+            phx-click={@on_select}
+            phx-value-category={category}
+            phx-target={@target}
+            class={[
+              "h-[38px] flex-none cursor-pointer rounded-full border-[1.5px] px-3.5 text-[15px] whitespace-nowrap",
+              "transition-colors duration-150",
+              if(category == @active,
+                do: "border-primary bg-primary font-bold text-on-primary",
+                else: "border-border bg-surface font-medium text-primary hover:bg-surface-white"
+              )
+            ]}
+          >
+            {category}
+          </button>
+        </ui-toggle>
+      </ui-toggle-group>
     </nav>
     <script :type={ColocatedHook} name=".CategoryTabs">
       export default {

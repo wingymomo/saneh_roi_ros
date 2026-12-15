@@ -32,14 +32,14 @@ defmodule SanehRoiRosWeb.OrderBar do
       id={@id}
       class={[
         "inset-x-3 bottom-4 z-20 mx-auto flex h-16 max-w-[366px] items-center gap-3",
-        "rounded-2xl bg-primary pr-2 pl-3 text-white shadow-bar",
+        "rounded-2xl bg-primary pr-2 pl-3 text-on-primary shadow-bar",
         @position,
         @class
       ]}
     >
       <span
         id={"#{@id}-count"}
-        class="flex size-8 flex-none items-center justify-center rounded-full bg-white text-[15px] font-bold text-primary"
+        class="flex size-8 flex-none items-center justify-center rounded-full bg-surface-white text-[15px] font-bold text-primary"
       >
         {@count}
       </span>
@@ -50,7 +50,7 @@ defmodule SanehRoiRosWeb.OrderBar do
       <.link
         :if={@link?}
         id={"#{@id}-cta"}
-        class="flex h-12 items-center rounded-md bg-white px-[18px] text-[16px] font-bold text-primary transition-transform active:scale-[0.97]"
+        class="flex h-12 items-center rounded-md bg-surface-white px-[18px] text-[16px] font-bold text-primary transition-transform active:scale-[0.97]"
         {@rest}
       >
         {@cta}
@@ -59,7 +59,7 @@ defmodule SanehRoiRosWeb.OrderBar do
         :if={!@link?}
         id={"#{@id}-cta"}
         type="button"
-        class="h-12 cursor-pointer rounded-md border-0 bg-white px-[18px] text-[16px] font-bold text-primary transition-transform active:scale-[0.97]"
+        class="h-12 cursor-pointer rounded-md border-0 bg-surface-white px-[18px] text-[16px] font-bold text-primary transition-transform active:scale-[0.97]"
         {@rest}
       >
         {@cta}

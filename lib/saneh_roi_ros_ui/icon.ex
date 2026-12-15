@@ -7,7 +7,7 @@ defmodule SanehRoiRosUI.Icon do
   @doc ~S"""
   Renders a heroicon by its `hero-*` class name.
 
-      <UI.icon name="hero-chevron-right" class="size-5 text-icon" />
+      <UI.icon name="hero-chevron-right" class="size-5 text-icon-muted" />
   """
   attr :name, :string, required: true
   attr :class, :any, default: "size-5"

@@ -67,7 +67,7 @@ defmodule SanehRoiRosWeb.Features.PaymentTest do
 
     assert_has(session, css("#bill-total", text: "#{@bill}"))
     assert_has(session, css("#bill-lines > div", count: 2))
-    assert_has(session, css("#pay-method-cash[aria-pressed='true']"))
+    assert_has(session, css("#pay-method-cash[aria-checked='true']"))
     assert_has(session, css("#pay-close[disabled]"))
 
     # 100 for a 160 bill: 60 short, cannot close
@@ -115,7 +115,7 @@ defmodule SanehRoiRosWeb.Features.PaymentTest do
 
     cashier = open_pay_from_plan(cashier)
     click_centered(cashier, "#pay-method-promptpay")
-    assert_has(cashier, css("#pay-method-promptpay[aria-pressed='true']"))
+    assert_has(cashier, css("#pay-method-promptpay[aria-checked='true']"))
     assert_has(cashier, css("#cash-panel", count: 0))
 
     # the QR encodes this bill's amount (EMVCo tag 54 = "160.00")
@@ -149,7 +149,7 @@ defmodule SanehRoiRosWeb.Features.PaymentTest do
     assert_has(session, css("button#pay-start[aria-disabled='true']"))
 
     click_centered(session, "#pay-start")
-    assert_has(session, css("#toast"))
+    assert_has(session, css("[data-toast-id='toast']"))
     assert current_path(session) == "/tables/2"
 
     # opening the pay page directly goes back to the summary

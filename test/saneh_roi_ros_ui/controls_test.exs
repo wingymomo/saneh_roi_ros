@@ -36,9 +36,11 @@ defmodule SanehRoiRosUI.ControlsTest do
           on_select: "set"
         )
 
-      assert attr(doc, "#cone-ถ้วย", "aria-pressed") == "false"
-      assert attr(doc, "#cone-โคน", "aria-pressed") == "true"
-      assert attr(doc, "#cone-โคน", "phx-click") == "set"
+      assert attr(doc, "#cone-ถ้วย", "aria-checked") == "false"
+      assert attr(doc, "#cone-โคน", "aria-checked") == "true"
+      assert attr(doc, "#cone-โคน", "data-checked") == ""
+      assert attr(doc, "ui-segmented-control#cone", "value") == "โคน"
+      assert attr(doc, "ui-segmented-control#cone", "data-event") == "set"
       assert attr(doc, "#cone-โคน", "value") == "โคน"
     end
 
@@ -51,21 +53,22 @@ defmodule SanehRoiRosUI.ControlsTest do
         )
 
       assert text(doc, "#role-staff") == "พนักงาน"
-      assert attr(doc, "#role-manager", "aria-pressed") == "true"
+      assert attr(doc, "#role-manager", "aria-checked") == "true"
     end
   end
 
   describe "stepper/1" do
-    test "at zero: inactive look, minus is aria-disabled and sends nothing" do
+    test "at zero: inactive look and minus is disabled" do
       doc = render(&Controls.stepper/1, id: "s", value: 0, on_change: "step")
 
       assert attr(doc, "#s", "data-active") == nil
-      assert "border-line" in classes(doc, "#s")
-      assert attr(doc, "#s-minus", "aria-disabled") == "true"
-      assert attr(doc, "#s-minus", "phx-click") == nil
+      assert "border-border" in classes(doc, "#s")
+      assert attr(doc, "#s-minus", "disabled") == ""
+      assert attr(doc, "#s-plus", "disabled") == nil
       assert attr(doc, "#s-plus", "phx-click") == "step"
       assert attr(doc, "#s-plus", "phx-value-delta") == "1"
-      assert "text-disabled" in classes(doc, "#s-value")
+      assert "text-primary" in classes(doc, "#s-value")
+      assert "bg-surface" in classes(doc, "#s")
       assert text(doc, "#s-value") == "0"
     end
 
@@ -80,12 +83,13 @@ defmodule SanehRoiRosUI.ControlsTest do
 
       assert attr(doc, "#s", "data-active") == ""
       assert "border-primary" in classes(doc, "#s")
-      assert attr(doc, "#s-minus", "aria-disabled") == "false"
+      assert attr(doc, "#s-minus", "disabled") == nil
       assert attr(doc, "#s-minus", "phx-click") == "step"
       assert attr(doc, "#s-minus", "phx-value-delta") == "-1"
       assert attr(doc, "#s-minus", "phx-value-key") == "thai-tea"
       assert attr(doc, "#s-plus", "phx-value-bowl") == "1"
-      assert "bg-primary" in classes(doc, "#s-plus")
+      assert "text-primary" in classes(doc, "#s-plus")
+      assert "bg-transparent" in classes(doc, "#s-plus")
       assert "font-bold" in classes(doc, "#s-value")
     end
 
@@ -93,22 +97,14 @@ defmodule SanehRoiRosUI.ControlsTest do
       doc = render(&Controls.stepper/1, id: "s", value: 1, min: 1, on_change: "step")
 
       assert attr(doc, "#s", "data-active") == ""
-      assert attr(doc, "#s-minus", "aria-disabled") == "true"
-      assert attr(doc, "#s-minus", "phx-click") == nil
+      assert attr(doc, "#s-minus", "disabled") == ""
     end
 
     test "respects max" do
       doc = render(&Controls.stepper/1, id: "s", value: 3, max: 3, on_change: "step")
 
-      assert attr(doc, "#s-plus", "aria-disabled") == "true"
-      assert attr(doc, "#s-plus", "phx-click") == nil
-    end
-
-    test "sm size is compact" do
-      doc = render(&Controls.stepper/1, id: "s", value: 1, size: :sm)
-
-      assert "h-9" in classes(doc, "#s")
-      assert "w-9" in classes(doc, "#s-minus")
+      assert attr(doc, "#s-plus", "disabled") == ""
+      assert attr(doc, "#s-minus", "disabled") == nil
     end
   end
 
@@ -161,9 +157,10 @@ defmodule SanehRoiRosUI.ControlsTest do
 
       assert attr(on, "#sw", "role") == "switch"
       assert attr(on, "#sw", "aria-checked") == "true"
-      assert "bg-primary" in classes(on, "#sw")
+      assert attr(on, "#sw", "data-checked") == ""
+      assert attr(on, "ui-switch#sw > span > ui-switch-thumb", "data-checked") == ""
       assert attr(off, "#sw", "aria-checked") == "false"
-      assert "bg-switch-off" in classes(off, "#sw")
+      assert attr(off, "#sw", "data-checked") == nil
     end
 
     test "touch switch wraps the track in a 64×44 tap target" do
@@ -173,11 +170,11 @@ defmodule SanehRoiRosUI.ControlsTest do
       assert attr(on, "#sw", "role") == "switch"
       assert attr(on, "#sw", "aria-checked") == "true"
       assert ["h-11", "w-16"] -- classes(on, "#sw") == []
-      assert "bg-primary" in classes(on, "#sw > span")
-      assert "bg-switch-off" in classes(off, "#sw > span")
+      assert "group-data-checked:bg-primary" in classes(on, "#sw > span")
+      assert attr(off, "#sw", "data-checked") == nil
     end
 
-    test "switch_row labels the switch and forwards phx-click to it" do
+    test "switch_row labels the switch and sends on_change from it" do
       assigns = %{}
 
       doc =
@@ -186,12 +183,13 @@ defmodule SanehRoiRosUI.ControlsTest do
           id="bag"
           title="ใส่ถุงกลับบ้าน"
           subtitle="ชามนี้"
-          phx-click="toggle"
+          on_change="toggle"
         />
         """)
 
-      assert attr(doc, "button#bag", "phx-click") == "toggle"
-      assert attr(doc, "button#bag", "aria-labelledby") == "bag-label"
+      assert attr(doc, "ui-switch#bag", "data-event") == "toggle"
+      assert attr(doc, "ui-switch#bag", "phx-hook") == "UiChange"
+      assert attr(doc, "ui-switch#bag", "aria-labelledby") == "bag-label"
       assert text(doc, "#bag-label") == "ใส่ถุงกลับบ้าน"
       assert text(doc, "small") == "ชามนี้"
     end
