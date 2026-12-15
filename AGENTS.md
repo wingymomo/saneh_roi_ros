@@ -114,3 +114,9 @@ custom classes must fully style the input
 <!-- phoenix:liveview-end -->
 
 <!-- usage-rules-end -->
+
+### ui-sdk (Web Components)
+
+- `@ui-sdk/web` and `@ui-sdk/core` are installed under `assets/` (bun). Each component registers its custom element tags when you import its entry, e.g. `import "@ui-sdk/web/dialog"`
+- Before using ui-sdk, follow the `ui-sdk` skill if it's installed, and read `assets/node_modules/@ui-sdk/web/docs/llms.txt`
+- To build a new component, also search `assets/node_modules/@ui-sdk/web/docs/core.md` by heading (it's large; don't read it whole), and read `rendering.md` next to it
