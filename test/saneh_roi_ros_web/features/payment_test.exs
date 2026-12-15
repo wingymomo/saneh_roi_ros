@@ -149,7 +149,7 @@ defmodule SanehRoiRosWeb.Features.PaymentTest do
     assert_has(session, css("button#pay-start[aria-disabled='true']"))
 
     click_centered(session, "#pay-start")
-    assert_has(session, css("#toast"))
+    assert_has(session, css("[data-toast-id='toast']"))
     assert current_path(session) == "/tables/2"
 
     # opening the pay page directly goes back to the summary

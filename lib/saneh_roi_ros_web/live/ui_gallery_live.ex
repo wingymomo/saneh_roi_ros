@@ -139,6 +139,17 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
      assign(socket, :form, to_form(params, as: :takeaway, errors: errors, action: :validate))}
   end
 
+  def handle_event("demo_toast", %{"value" => "action"}, socket) do
+    {:noreply,
+     SanehRoiRosWeb.Toast.put(socket, "เพิ่ม ชาไทย แก้ว แล้ว (รวม 2)",
+       action: "ยกเลิก",
+       on_action: "noop"
+     )}
+  end
+
+  def handle_event("demo_toast", %{"value" => "plain"}, socket),
+    do: {:noreply, SanehRoiRosWeb.Toast.put(socket, "ยอดขาย เปิดได้เฉพาะเจ้าของร้าน")}
+
   def handle_event("noop", _params, socket), do: {:noreply, socket}
 
   defp order_total(ordered, sodas) do
@@ -1228,7 +1239,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
           id="spec-toast"
           title="Toast"
           code="<UI.toast>"
-          note="หายเองใน ~4 วิ (ตัวอย่างนี้ค้างไว้ด้วย duration={0}) · แตะปุ่มใน Quick add เพื่อดูของจริง"
+          note="หายเองใน ~4 วิ · แสดงเหนือแถบล่างของหน้า (ui-sdk toast region)"
         >
           <div id="toast-variants" class="flex flex-col gap-3">
             <.variant_row
@@ -1237,17 +1248,9 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="action on_action"
               usage="ยืนยันการเพิ่ม + ปุ่มยกเลิก (undo)"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
-                <UI.toast
-                  id="toast-demo-action"
-                  duration={0}
-                  position={:absolute}
-                  action="ยกเลิก"
-                  class="!bottom-5"
-                >
-                  เพิ่ม ชาไทย แก้ว แล้ว (รวม 2)
-                </UI.toast>
-              </div>
+              <UI.button id="toast-demo-action" size={:sm} phx-click="demo_toast" value="action">
+                แสดงตัวอย่าง
+              </UI.button>
             </.variant_row>
             <.variant_row
               id="variant-toast-plain"
@@ -1255,11 +1258,9 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="(no action)"
               usage="แจ้งเตือน เช่น ไม่มีสิทธิ์"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
-                <UI.toast id="toast-demo-plain" duration={0} position={:absolute} class="!bottom-5">
-                  ยอดขาย เปิดได้เฉพาะเจ้าของร้าน
-                </UI.toast>
-              </div>
+              <UI.button id="toast-demo-plain" size={:sm} phx-click="demo_toast" value="plain">
+                แสดงตัวอย่าง
+              </UI.button>
             </.variant_row>
           </div>
         </.spec>

@@ -150,7 +150,10 @@ defmodule SanehRoiRosUI.LayoutTest do
         """)
 
       assert attr(doc, "#t", "phx-hook") =~ "Toast"
-      assert attr(doc, "#t", "role") == "status"
+      assert attr(doc, "#t", "hidden") == ""
+      assert attr(doc, "#t", "data-region") == "t-region"
+      assert attr(doc, "ui-toast-region#t-region", "phx-update") == "ignore"
+      assert has?(doc, "#t-region template")
       assert attr(doc, "#t", "data-key") == "k1"
       assert attr(doc, "#t", "data-duration") == "2000"
       assert attr(doc, "#t", "data-on-dismiss") == "clear"

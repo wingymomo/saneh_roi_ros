@@ -301,11 +301,16 @@ defmodule SanehRoiRosUI.Layout do
   # ---------------------------------------------------------------- toast
 
   @doc ~S"""
-  Toast: dark pill above the order bar with an optional action
-  (e.g. "ยกเลิก" for undo). Disappears by itself after `duration` ms
-  (default ~4s; `0` keeps it).
+  Toast: ui-sdk's `<ui-toast-region>`, in the design's look (primary fill
+  above the order bar) with an optional action (e.g. "ยกเลิก" for undo).
+  Disappears by itself after `duration` ms (default ~4s; `0` keeps it).
 
-  Change `key` whenever a new message is shown so the timer restarts.
+  The server renders a hidden record of the toast — its message and its
+  action button with `phx-click` — and the `.Toast` hook shows it through
+  ui-sdk's toaster. The visible action presses the record's button, so the
+  event, its `phx-value-*` and target are the server's.
+
+  Change `key` whenever a new message is shown so it shows again.
   When `on_dismiss` is set, the hook pushes that event once the toast hides,
   so the LiveView can clear its assign.
 
@@ -314,12 +319,11 @@ defmodule SanehRoiRosUI.Layout do
       </UI.toast>
   """
   attr :id, :string, required: true
-  attr :key, :any, default: nil, doc: "change it to restart the auto-dismiss timer"
+  attr :key, :any, default: nil, doc: "change it to show the toast again"
   attr :action, :string, default: nil, doc: "action button label"
   attr :on_action, :any, default: nil, doc: "event name or `%JS{}` for the action button"
-  attr :on_dismiss, :string, default: nil, doc: "event pushed after auto-dismiss"
+  attr :on_dismiss, :string, default: nil, doc: "event pushed after the toast hides"
   attr :duration, :integer, default: 4000
-  attr :position, :atom, values: [:fixed, :absolute], default: :fixed
   attr :class, :any, default: nil
   attr :rest, :global
   slot :inner_block, required: true
@@ -328,58 +332,95 @@ defmodule SanehRoiRosUI.Layout do
     ~H"""
     <div
       id={@id}
-      role="status"
-      aria-live="polite"
+      hidden
       phx-hook=".Toast"
       data-key={@key}
       data-duration={@duration}
       data-on-dismiss={@on_dismiss}
-      class={
-        [
-          "inset-x-4 bottom-[92px] z-30 mx-auto flex min-h-12 max-w-[358px] items-center gap-2.5",
-          "rounded-md bg-wait-text py-1 pr-1.5 pl-3.5 text-[14.5px] text-on-primary",
-          @position,
-          # Centred on the page content, beside the side navigation.
-          @position == :fixed && "md:left-28 lg:left-60",
-          @class
-        ]
-      }
+      data-region={"#{@id}-region"}
       {@rest}
     >
-      <span class="flex-1">{render_slot(@inner_block)}</span>
-      <button
-        :if={@action}
-        id={"#{@id}-action"}
-        type="button"
-        phx-click={@on_action}
-        class="h-[38px] cursor-pointer rounded-sm border-0 bg-wait-bg px-3 text-[14px] font-bold text-wait-text active:brightness-95"
-      >
+      <span data-part="message">{render_slot(@inner_block)}</span>
+      <button :if={@action} id={"#{@id}-action"} type="button" phx-click={@on_action}>
         {@action}
       </button>
     </div>
+    <ui-toast-region
+      id={"#{@id}-region"}
+      phx-update="ignore"
+      side="bottom"
+      align="center"
+      class={
+        [
+          "fixed inset-x-3 top-auto bottom-[84px] m-0 mx-auto block h-(--toast-front-height) w-auto max-w-[366px]",
+          "overflow-visible border-0 bg-transparent p-0",
+          # Centred on the page content, beside the side navigation.
+          "md:left-28 lg:left-60",
+          @class
+        ]
+      }
+    >
+      <template>
+        <ui-toast class={[
+          "absolute inset-x-0 bottom-0 flex min-h-14 items-center gap-3 rounded-xl bg-primary py-2 pr-2 pl-4",
+          "text-[15px] leading-[1.3] text-on-primary shadow-[0_6px_20px_rgba(5,76,76,0.28)] select-none",
+          "translate-x-(--toast-swipe-x,0px) transition-[translate,opacity] duration-200",
+          "data-ending-style:opacity-0 data-starting-style:translate-y-3 data-starting-style:opacity-0",
+          "data-swiping:transition-none motion-reduce:transition-opacity"
+        ]}>
+          <ui-toast-title class="flex-1 font-semibold"></ui-toast-title>
+          <ui-toast-action>
+            <button
+              type="button"
+              class="h-10 cursor-pointer rounded-md border-0 bg-primary-tint px-3.5 text-[14px] font-bold text-primary active:brightness-95"
+            ></button>
+          </ui-toast-action>
+        </ui-toast>
+      </template>
+    </ui-toast-region>
     <script :type={ColocatedHook} name=".Toast">
+      import {createToaster} from "@ui-sdk/web"
+
       export default {
-        mounted() { this.arm() },
-        updated() {
-          if (this.el.dataset.key !== this.key) {
-            this.js().show(this.el, {display: "flex"})
-            this.arm()
+        mounted() {
+          this.toaster = createToaster()
+          this.region = document.getElementById(this.el.dataset.region)
+          this.region.toaster = this.toaster
+          this.region.renderToast = (_item, el) => {
+            el.dataset.toastId = this.el.id
+            const action = el.querySelector("ui-toast-action button")
+            if (action) action.id = `${this.el.id}-shown-action`
           }
+          this.show()
         },
-        destroyed() { clearTimeout(this.timer) },
-        arm() {
-          clearTimeout(this.timer)
-          this.key = this.el.dataset.key
+        updated() {
+          if (this.el.dataset.key !== this.key) this.show()
+        },
+        destroyed() {
+          this.gone = true
+          this.toaster.dismiss()
+        },
+        show() {
+          if (this.key) this.toaster.dismiss(this.key)
+          this.key = this.el.dataset.key || "toast"
+          const key = this.key
           const ms = parseInt(this.el.dataset.duration || "4000", 10)
-          if (ms > 0) this.timer = setTimeout(() => this.dismiss(), ms)
-        },
-        dismiss() {
-          this.js().hide(this.el, {
-            transition: ["transition-opacity duration-200", "opacity-100", "opacity-0"],
-            time: 200
+          const button = () => this.el.querySelector("button")
+          this.toaster({
+            id: key,
+            title: this.el.querySelector("[data-part=message]").textContent.trim(),
+            duration: ms > 0 ? ms : Infinity,
+            action: button() && {
+              label: button().textContent.trim(),
+              onAction: () => button()?.click()
+            },
+            onDismiss: () => {
+              const event = this.el.dataset.onDismiss
+              if (event && this.key === key && !this.gone) {
+                this.pushEvent(event, {id: this.el.id, key})
+              }
+            }
           })
-          const event = this.el.dataset.onDismiss
-          if (event) this.pushEvent(event, {id: this.el.id, key: this.key})
         }
       }
     </script>

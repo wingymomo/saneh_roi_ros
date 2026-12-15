@@ -197,8 +197,8 @@ defmodule SanehRoiRosWeb.Features.OrderingTest do
     click_centered(session, ctx.tab.("เพิ่มเติม"))
     [thirty, _forty] = ctx.meatballs.price_variants
     click_centered(session, "#entries-#{ctx.meatballs.id}-#{thirty.id}")
-    assert_has(session, css("#toast"))
-    assert_has(session, css("#toast-action"))
+    assert_has(session, css("[data-toast-id='toast']"))
+    assert_has(session, css("#toast-shown-action"))
     assert_has(session, css("#order-bar-total", text: "30"))
 
     click_centered(session, "#order-bar-cta")

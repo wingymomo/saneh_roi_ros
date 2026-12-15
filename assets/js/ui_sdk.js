@@ -6,6 +6,7 @@ import "@ui-sdk/web/segmented-control"
 import "@ui-sdk/web/select"
 import "@ui-sdk/web/switch"
 import "@ui-sdk/web/textarea"
+import "@ui-sdk/web/toast"
 import "@ui-sdk/web/toggle"
 
 // ui-sdk writes data-*, aria-*, role, tabindex and, on popups, hidden,
