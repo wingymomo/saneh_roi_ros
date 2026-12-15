@@ -26,7 +26,26 @@ config :saneh_roi_ros, SanehRoiRosWeb.Endpoint,
   debug_errors: true,
   secret_key_base: "rN5B80cQsXhpi/FgdgAszN806ZDIT3IdLqu73yOWYVtGOWzL/b9yozCoOvo7M99Z",
   watchers: [
-    esbuild: {Esbuild, :install_and_run, [:saneh_roi_ros, ~w(--sourcemap=inline --watch)]},
+    # bun build --watch ignores stdin closing, so `sh` stops it when the
+    # server exits (Phoenix closes the watcher's stdin).
+    sh: [
+      "-c",
+      ~s(bun build "$@" & trap "kill $!" EXIT; cat > /dev/null),
+      "bun-watch",
+      "js/app.js",
+      "--target=browser",
+      "--format=iife",
+      "--outdir=../priv/static/assets/js",
+      "--external=/fonts/*",
+      "--external=/images/*",
+      "--sourcemap=inline",
+      "--watch",
+      "--no-clear-screen",
+      cd: Path.expand("../assets", __DIR__),
+      env: %{
+        "NODE_PATH" => Enum.join([Path.expand("../deps", __DIR__), Mix.Project.build_path()], ":")
+      }
+    ],
     tailwind: {Tailwind, :install_and_run, [:saneh_roi_ros, ~w(--watch)]}
   ]
 

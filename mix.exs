@@ -50,7 +50,6 @@ defmodule SanehRoiRos.MixProject do
       {:lazy_html, ">= 0.1.0", only: :test},
       {:wallaby, "~> 0.30", runtime: false, only: :test},
       {:phoenix_live_dashboard, "~> 0.8.3"},
-      {:esbuild, "~> 0.10", runtime: Mix.env() == :dev},
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:heroicons,
        github: "tailwindlabs/heroicons",
@@ -86,16 +85,29 @@ defmodule SanehRoiRos.MixProject do
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "assets.build", "test"],
       "assets.setup": [
         "tailwind.install --if-missing",
-        "esbuild.install --if-missing",
         "cmd --cd assets bun install --frozen-lockfile"
       ],
-      "assets.build": ["compile", "tailwind saneh_roi_ros", "esbuild saneh_roi_ros"],
+      "assets.build": ["compile", "tailwind saneh_roi_ros", &bun_build/1],
       "assets.deploy": [
         "tailwind saneh_roi_ros --minify",
-        "esbuild saneh_roi_ros --minify",
+        &bun_build(["--minify" | &1]),
         "phx.digest"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
     ]
+  end
+
+  # Bundles assets/js with `bun build`, configured under :bun_build in config/config.exs.
+  defp bun_build(extra_args) do
+    config = Application.fetch_env!(:saneh_roi_ros, :bun_build)
+
+    {_, status} =
+      System.cmd("bun", config[:args] ++ extra_args,
+        cd: config[:cd],
+        env: config[:env],
+        into: IO.stream()
+      )
+
+    if status != 0, do: Mix.raise("bun build exited with status #{status}")
   end
 end
