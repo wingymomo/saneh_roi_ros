@@ -86,9 +86,9 @@ defmodule SanehRoiRosUI.Layout do
     """
   end
 
-  defp card_classes(:base), do: "border-[1.5px] border-line-soft bg-surface"
-  defp card_classes(:elevated), do: "border-[1.5px] border-line-soft bg-white"
-  defp card_classes(:highlighted), do: "border-2 border-primary bg-white"
+  defp card_classes(:base), do: "border-[1.5px] border-border-soft bg-surface"
+  defp card_classes(:elevated), do: "border-[1.5px] border-border-soft bg-surface-white"
+  defp card_classes(:highlighted), do: "border-2 border-primary bg-surface-white"
 
   @doc "Grouped list container with dividers between `list_row`s."
   attr :class, :any, default: nil
@@ -99,7 +99,7 @@ defmodule SanehRoiRosUI.Layout do
     ~H"""
     <div
       class={[
-        "overflow-hidden rounded-lg border-[1.5px] border-line-soft bg-surface",
+        "overflow-hidden rounded-lg border-[1.5px] border-border-soft bg-surface",
         "[&>*:not(:last-child)]:border-b [&>*:not(:last-child)]:border-divider",
         @class
       ]}
@@ -153,7 +153,7 @@ defmodule SanehRoiRosUI.Layout do
       |> assign(:as, as)
       |> assign(:row_class, [
         "flex min-h-16 w-full items-center gap-3 border-0 bg-transparent px-3 py-2.5 text-left text-primary",
-        as != :div && "cursor-pointer transition-colors duration-150 hover:bg-white",
+        as != :div && "cursor-pointer transition-colors duration-150 hover:bg-surface-white",
         assigns.soldout && "bg-soldout",
         assigns.class
       ])
@@ -201,13 +201,13 @@ defmodule SanehRoiRosUI.Layout do
     </span>
     <span class={["flex flex-1 flex-col leading-[1.3]", @soldout && "opacity-60"]}>
       <b class="flex flex-wrap items-center gap-2 text-[16px]">{@title}{render_slot(@badge)}</b>
-      <small :if={@subtitle} class="text-[13px] text-muted">{@subtitle}</small>
+      <small :if={@subtitle} class="text-[13px] text-text-muted">{@subtitle}</small>
     </span>
     {render_slot(@trailing)}
     <.icon
       :if={@chevron && @trailing == []}
       name="hero-chevron-right"
-      class="size-5 flex-none text-icon"
+      class="size-5 flex-none text-icon-muted"
     />
     """
   end
@@ -218,7 +218,7 @@ defmodule SanehRoiRosUI.Layout do
 
   def section_label(assigns) do
     ~H"""
-    <span class={["pl-1 text-[13px] font-bold text-muted", @class]}>{render_slot(@inner_block)}</span>
+    <span class={["pl-1 text-[13px] font-bold text-text-muted", @class]}>{render_slot(@inner_block)}</span>
     """
   end
 
@@ -232,7 +232,7 @@ defmodule SanehRoiRosUI.Layout do
   def hint(assigns) do
     ~H"""
     <div
-      class={["rounded-md bg-sand px-3.5 py-3 text-[14px] leading-normal text-note", @class]}
+      class={["rounded-md bg-sand px-3.5 py-3 text-[14px] leading-normal text-note-text", @class]}
       {@rest}
     >
       {render_slot(@inner_block)}
@@ -282,14 +282,14 @@ defmodule SanehRoiRosUI.Layout do
     <div
       id={@id}
       class={[
-        "sticky bottom-0 z-10 border-t border-line-soft bg-bg",
+        "sticky bottom-0 z-10 border-t border-border-soft bg-bg",
         @class
       ]}
       {@rest}
     >
       <div class={["flex flex-col gap-2.5 px-4 pt-3 pb-5 md:px-6 md:pb-3 lg:px-8", @inner_class]}>
         <div :if={@total} class="flex items-baseline justify-between">
-          <span class="text-[15px] text-muted">{@total_label}</span>
+          <span class="text-[15px] text-text-muted">{@total_label}</span>
           <b class="text-[28px]" data-role="total">{SanehRoiRosUI.baht(@total)}</b>
         </div>
         {render_slot(@inner_block)}
@@ -337,7 +337,7 @@ defmodule SanehRoiRosUI.Layout do
       class={
         [
           "inset-x-4 bottom-[92px] z-30 mx-auto flex min-h-12 max-w-[358px] items-center gap-2.5",
-          "rounded-md bg-wait-ink py-1 pr-1.5 pl-3.5 text-[14.5px] text-white",
+          "rounded-md bg-wait-text py-1 pr-1.5 pl-3.5 text-[14.5px] text-on-primary",
           @position,
           # Centred on the page content, beside the side navigation.
           @position == :fixed && "md:left-28 lg:left-60",
@@ -352,7 +352,7 @@ defmodule SanehRoiRosUI.Layout do
         id={"#{@id}-action"}
         type="button"
         phx-click={@on_action}
-        class="h-[38px] cursor-pointer rounded-sm border-0 bg-wait px-3 text-[14px] font-bold text-wait-ink active:brightness-95"
+        class="h-[38px] cursor-pointer rounded-sm border-0 bg-wait-bg px-3 text-[14px] font-bold text-wait-text active:brightness-95"
       >
         {@action}
       </button>

@@ -60,7 +60,7 @@ defmodule SanehRoiRosUI.ControlsTest do
       doc = render(&Controls.stepper/1, id: "s", value: 0, on_change: "step")
 
       assert attr(doc, "#s", "data-active") == nil
-      assert "border-line" in classes(doc, "#s")
+      assert "border-border" in classes(doc, "#s")
       assert attr(doc, "#s-minus", "aria-disabled") == "true"
       assert attr(doc, "#s-minus", "phx-click") == nil
       assert attr(doc, "#s-plus", "phx-click") == "step"

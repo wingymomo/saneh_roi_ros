@@ -81,9 +81,9 @@ defmodule SanehRoiRosWeb.TableTile do
       "relative flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-[1.5px] p-1.5",
       "transition-transform duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-45",
       cond do
-        fresh -> "border-[3px] border-primary bg-wait text-wait-ink ring-4 ring-primary-tint"
-        busy -> "border-wait-line bg-wait text-wait-ink"
-        true -> "border-line bg-surface text-primary hover:bg-white"
+        fresh -> "border-[3px] border-primary bg-wait-bg text-wait-text ring-4 ring-primary-tint"
+        busy -> "border-wait-border bg-wait-bg text-wait-text"
+        true -> "border-border bg-surface text-primary hover:bg-surface-white"
       end,
       extra
     ]
@@ -102,12 +102,12 @@ defmodule SanehRoiRosWeb.TableTile do
     <span
       :if={@busy}
       data-role="queues"
-      class="absolute top-1.5 left-1.5 flex h-5 items-center rounded-full bg-wait-ink px-[7px] text-[11.5px] font-bold text-white"
+      class="absolute top-1.5 left-1.5 flex h-5 items-center rounded-full bg-wait-text px-[7px] text-[11.5px] font-bold text-on-primary"
     >
       {Enum.map_join(@queues, " ", &"##{&1}")}
     </span>
     <span class="text-[26px] leading-none font-bold">{@number}</span>
-    <span class={["text-[12.5px] font-semibold", !@busy && "text-muted"]}>
+    <span class={["text-[12.5px] font-semibold", !@busy && "text-text-muted"]}>
       {cond do
         @fresh -> "เพิ่งส่งครัว"
         @busy -> "มีลูกค้า"

@@ -154,7 +154,7 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
           <header class="flex flex-wrap items-center gap-x-2.5 gap-y-2.5 px-4 pt-3.5 pb-2 md:flex-nowrap md:gap-4 md:px-6 md:pt-5 md:pb-3 lg:px-8">
             <div class="flex flex-1 flex-col md:flex-none">
               <h1 class="text-[22px] leading-tight font-bold">จัดการเมนู</h1>
-              <p id="menu-status" class="text-[14px] text-muted">
+              <p id="menu-status" class="text-[14px] text-text-muted">
                 เปิดขาย {@status.on_sale} · หมดวันนี้ {@status.sold_out}
               </p>
             </div>
@@ -163,7 +163,7 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
               navigate={~p"/menu/new?#{new_item_query(@category)}"}
               class={[
                 "inline-flex h-11 flex-none items-center justify-center rounded-md bg-primary px-3.5 md:order-last",
-                "text-[15px] font-bold text-white transition-[background-color,transform] duration-150",
+                "text-[15px] font-bold text-on-primary transition-[background-color,transform] duration-150",
                 "hover:bg-primary-hover active:scale-[0.98]"
               ]}
             >
@@ -177,7 +177,7 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
             >
               <.icon
                 name="hero-magnifying-glass"
-                class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-icon"
+                class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-icon-muted"
               />
               <input
                 type="search"
@@ -189,9 +189,9 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
                 autocomplete="off"
                 phx-debounce="200"
                 class={[
-                  "h-11 w-full rounded-md border-[1.5px] border-line bg-surface pr-3.5 pl-10 text-[15px] text-primary",
-                  "outline-none transition-colors duration-150 placeholder:text-icon",
-                  "focus:border-2 focus:border-primary focus:bg-white"
+                  "h-11 w-full rounded-md border-[1.5px] border-border bg-surface pr-3.5 pl-10 text-[15px] text-primary",
+                  "outline-none transition-colors duration-150 placeholder:text-icon-muted",
+                  "focus:border-2 focus:border-primary focus:bg-surface-white"
                 ]}
               />
             </.form>
@@ -206,10 +206,10 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
         </:top>
 
         <div class="flex items-baseline justify-between pt-1">
-          <span id="menu-list-title" class="text-[14px] font-bold text-muted">
+          <span id="menu-list-title" class="text-[14px] font-bold text-text-muted">
             {list_title(@search, @category)} {@item_count} เมนู
           </span>
-          <span class="text-[13px] text-muted">สวิตช์ = เปิดขาย / หมดวันนี้</span>
+          <span class="text-[13px] text-text-muted">สวิตช์ = เปิดขาย / หมดวันนี้</span>
         </div>
 
         <div
@@ -225,7 +225,7 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
           />
           <div
             id="menu-items-empty"
-            class="col-span-full hidden rounded-lg border-[1.5px] border-dashed border-line-dashed px-4 py-8 text-center text-[14px] text-muted only:block"
+            class="col-span-full hidden rounded-lg border-[1.5px] border-dashed border-border-dashed px-4 py-8 text-center text-[14px] text-text-muted only:block"
           >
             {if @search == "", do: "ยังไม่มีเมนูในหมวดนี้", else: "ไม่พบเมนูที่ค้นหา"}
           </div>
@@ -259,7 +259,7 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
       id={@id}
       data-sold-out={@sold_out}
       class={[
-        "flex min-h-16 items-center gap-1.5 rounded-lg border-[1.5px] border-line-soft py-1 pr-1.5 pl-3.5",
+        "flex min-h-16 items-center gap-1.5 rounded-lg border-[1.5px] border-border-soft py-1 pr-1.5 pl-3.5",
         "transition-colors duration-200",
         if(@sold_out, do: "bg-soldout", else: "bg-surface")
       ]}
@@ -277,11 +277,11 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
             {@item.name}
             <UI.tag :if={@sold_out} variant={:accent}>หมด</UI.tag>
           </span>
-          <span class="truncate text-[13px] text-muted">{item_subtitle(@item)}</span>
+          <span class="truncate text-[13px] text-text-muted">{item_subtitle(@item)}</span>
         </span>
         <.icon
           name="hero-chevron-right"
-          class="size-5 flex-none text-icon transition-transform duration-150 group-hover:translate-x-0.5"
+          class="size-5 flex-none text-icon-muted transition-transform duration-150 group-hover:translate-x-0.5"
         />
       </.link>
       <UI.switch

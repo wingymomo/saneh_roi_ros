@@ -40,11 +40,11 @@ defmodule SanehRoiRosUI.Badges do
     """
   end
 
-  defp variant_classes(:primary), do: "bg-primary font-semibold text-white"
+  defp variant_classes(:primary), do: "bg-primary font-semibold text-on-primary"
   defp variant_classes(:soft), do: "bg-primary-tint font-semibold text-primary"
-  defp variant_classes(:neutral), do: "bg-multi font-semibold text-multi-ink"
+  defp variant_classes(:neutral), do: "bg-multi-tag-bg font-semibold text-multi-tag-text"
   defp variant_classes(:sand), do: "bg-sand font-semibold text-brown"
-  defp variant_classes(:accent), do: "bg-brown font-bold text-white"
+  defp variant_classes(:accent), do: "bg-brown font-bold text-on-primary"
 
   @doc false
   def variants, do: @variants

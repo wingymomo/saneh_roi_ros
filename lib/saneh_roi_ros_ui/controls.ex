@@ -38,8 +38,8 @@ defmodule SanehRoiRosUI.Controls do
         "h-11 cursor-pointer rounded-md border-[1.5px] px-3.5 text-[15px] transition-colors duration-150",
         "disabled:cursor-not-allowed disabled:opacity-50",
         if(@selected,
-          do: "border-primary bg-primary font-semibold text-white",
-          else: "border-line bg-surface font-normal text-primary hover:bg-white"
+          do: "border-primary bg-primary font-semibold text-on-primary",
+          else: "border-border bg-surface font-normal text-primary hover:bg-surface-white"
         ),
         @class
       ]}
@@ -105,8 +105,8 @@ defmodule SanehRoiRosUI.Controls do
         class={[
           "h-11 cursor-pointer rounded-sm border-0 text-[17px] transition-colors duration-150",
           if(to_string(value) == to_string(@value),
-            do: "bg-primary font-bold text-white",
-            else: "bg-transparent text-muted hover:text-primary"
+            do: "bg-primary font-bold text-on-primary",
+            else: "bg-transparent text-text-muted hover:text-primary"
           )
         ]}
       >
@@ -165,8 +165,8 @@ defmodule SanehRoiRosUI.Controls do
         "flex flex-none items-center overflow-hidden transition-colors duration-150",
         if(@size == :sm, do: "h-9 w-auto rounded-sm", else: "h-11 w-[124px] rounded-md"),
         if(@active,
-          do: "border-2 border-primary bg-white",
-          else: "border-[1.5px] border-line bg-surface"
+          do: "border-2 border-primary bg-surface-white",
+          else: "border-[1.5px] border-border bg-surface"
         ),
         @class
       ]}
@@ -214,8 +214,8 @@ defmodule SanehRoiRosUI.Controls do
           "h-full cursor-pointer p-0 text-[20px] font-bold active:brightness-95",
           if(@size == :sm, do: "w-9", else: "w-10"),
           if(@active,
-            do: "border-0 bg-primary text-white",
-            else: "border-0 border-l-[1.5px] border-l-line bg-white text-primary"
+            do: "border-0 bg-primary text-on-primary",
+            else: "border-0 border-l-[1.5px] border-l-border bg-surface-white text-primary"
           ),
           @at_max && "cursor-default opacity-50"
         ]}
@@ -253,14 +253,14 @@ defmodule SanehRoiRosUI.Controls do
         "relative flex h-12 w-[76px] flex-none cursor-pointer flex-col items-center justify-center",
         "rounded-md p-0 leading-[1.15] text-primary transition-colors duration-150 active:scale-[0.97]",
         if(@count > 0,
-          do: "border-2 border-primary bg-white",
-          else: "border-[1.5px] border-line bg-surface hover:bg-white"
+          do: "border-2 border-primary bg-surface-white",
+          else: "border-[1.5px] border-border bg-surface hover:bg-surface-white"
         ),
         @class
       ]}
       {@rest}
     >
-      <span :if={@label} class="text-[12px] text-muted">{@label}</span>
+      <span :if={@label} class="text-[12px] text-text-muted">{@label}</span>
       <span class="text-[17px] font-bold">{@price}</span>
       <.count_badge :if={@count > 0} id={@id && "#{@id}-count"} count={@count} />
     </button>
@@ -277,7 +277,7 @@ defmodule SanehRoiRosUI.Controls do
       id={@id}
       class={[
         "absolute -top-[7px] -right-1.5 flex h-[22px] min-w-[22px] items-center justify-center",
-        "rounded-full bg-primary px-[5px] text-[12.5px] font-bold text-white"
+        "rounded-full bg-primary px-[5px] text-[12.5px] font-bold text-on-primary"
       ]}
     >
       {@count}
@@ -321,7 +321,7 @@ defmodule SanehRoiRosUI.Controls do
   def col_head(assigns) do
     ~H"""
     <span class="flex h-[34px] w-[124px] flex-none items-center justify-center gap-1.5 rounded-sm bg-primary-tint text-[18px] font-bold">
-      {@label}<small :if={@price} class="text-[15px] font-semibold text-muted">{@price}</small>
+      {@label}<small :if={@price} class="text-[15px] font-semibold text-text-muted">{@price}</small>
     </span>
     """
   end
@@ -372,7 +372,7 @@ defmodule SanehRoiRosUI.Controls do
         <ui-switch-thumb
           data-checked={@checked}
           class={[
-            "block size-6 rounded-full bg-white shadow-sm transition-transform duration-200",
+            "block size-6 rounded-full bg-surface-white shadow-sm transition-transform duration-200",
             "data-checked:translate-x-[22px]"
           ]}
         >
@@ -399,12 +399,12 @@ defmodule SanehRoiRosUI.Controls do
   def switch_row(assigns) do
     ~H"""
     <div class={[
-      "flex items-center gap-3 rounded-xl border-[1.5px] border-line-soft bg-surface py-3 pr-3 pl-4",
+      "flex items-center gap-3 rounded-xl border-[1.5px] border-border-soft bg-surface py-3 pr-3 pl-4",
       @class
     ]}>
       <div class="flex flex-1 flex-col gap-0.5">
         <b id={"#{@id}-label"} class="text-[16px]">{@title}</b>
-        <small :if={@subtitle} class="text-[13px] text-muted">{@subtitle}</small>
+        <small :if={@subtitle} class="text-[13px] text-text-muted">{@subtitle}</small>
       </div>
       <.switch
         id={@id}

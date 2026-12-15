@@ -8,7 +8,7 @@ defmodule SanehRoiRosUI.MiscComponentsTest do
       for {variant, bg} <- [
             primary: "bg-primary",
             soft: "bg-primary-tint",
-            neutral: "bg-multi",
+            neutral: "bg-multi-tag-bg",
             sand: "bg-sand",
             accent: "bg-brown"
           ] do

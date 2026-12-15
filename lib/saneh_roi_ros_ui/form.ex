@@ -54,9 +54,9 @@ defmodule SanehRoiRosUI.Form do
       |> assign_new(:value, fn -> nil end)
       |> assign(:input_class, [
         "h-12 w-full rounded-md border-[1.5px] bg-surface px-3.5 text-[17px] font-semibold text-primary",
-        "outline-none transition-colors duration-150 placeholder:font-normal placeholder:text-icon",
-        "focus:border-2 focus:border-primary focus:bg-white focus:px-[13.5px]",
-        if(assigns.errors == [], do: "border-line", else: "border-danger")
+        "outline-none transition-colors duration-150 placeholder:font-normal placeholder:text-icon-muted",
+        "focus:border-2 focus:border-primary focus:bg-surface-white focus:px-[13.5px]",
+        if(assigns.errors == [], do: "border-border", else: "border-danger")
       ])
 
     ~H"""
@@ -75,7 +75,7 @@ defmodule SanehRoiRosUI.Form do
         </select>
         <.icon
           name="hero-chevron-down"
-          class="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-icon"
+          class="pointer-events-none absolute top-1/2 right-3.5 size-5 -translate-y-1/2 text-icon-muted"
         />
       </div>
       <input
@@ -88,7 +88,7 @@ defmodule SanehRoiRosUI.Form do
         aria-invalid={@errors != [] && "true"}
         {@rest}
       />
-      <small :if={@hint && @errors == []} class="text-[13px] text-muted">{@hint}</small>
+      <small :if={@hint && @errors == []} class="text-[13px] text-text-muted">{@hint}</small>
       <small :for={msg <- @errors} class="text-[13px] font-semibold text-danger">{msg}</small>
     </div>
     """

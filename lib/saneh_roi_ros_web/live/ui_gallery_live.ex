@@ -162,9 +162,9 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
     ~H"""
     <section id={@id} class="flex flex-col gap-3">
       <h2 class="m-0 text-[20px] font-bold text-primary">
-        {@title}<code class="ml-2 text-[14px] font-medium text-muted">{@code}</code>
+        {@title}<code class="ml-2 text-[14px] font-medium text-text-muted">{@code}</code>
       </h2>
-      <p :if={@note} class="m-0 text-[14px] leading-normal text-muted">{@note}</p>
+      <p :if={@note} class="m-0 text-[14px] leading-normal text-text-muted">{@note}</p>
       {render_slot(@inner_block)}
     </section>
     """
@@ -180,10 +180,10 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
     ~H"""
     <header id={@id} class="flex scroll-mt-24 flex-col gap-1.5 border-t-2 border-primary pt-6">
       <h2 class="m-0 text-[24px] font-bold">
-        {@title}<code class="ml-2 text-[15px] font-semibold text-muted">{@module}</code>
+        {@title}<code class="ml-2 text-[15px] font-semibold text-text-muted">{@module}</code>
       </h2>
-      <p class="m-0 text-[14px] text-muted">{render_slot(@inner_block)}</p>
-      <code class="text-[13px] text-icon">{@path}</code>
+      <p class="m-0 text-[14px] text-text-muted">{render_slot(@inner_block)}</p>
+      <code class="text-[13px] text-icon-muted">{@path}</code>
     </header>
     """
   end
@@ -198,12 +198,12 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
     ~H"""
     <div
       id={@id}
-      class="flex flex-col gap-3 rounded-xl border border-dashed border-line bg-bg p-4 sm:flex-row sm:items-center"
+      class="flex flex-col gap-3 rounded-xl border border-dashed border-border bg-bg p-4 sm:flex-row sm:items-center"
     >
       <div class="flex flex-col gap-0.5 sm:w-52 sm:flex-none">
         <b class="text-[16px]">{@name}</b>
-        <code class="text-[13px] text-muted">{@code}</code>
-        <span class="text-[13px] text-muted">{@usage}</span>
+        <code class="text-[13px] text-text-muted">{@code}</code>
+        <span class="text-[13px] text-text-muted">{@usage}</span>
       </div>
       <div class="flex flex-1 flex-wrap items-center gap-3">{render_slot(@inner_block)}</div>
     </div>
@@ -216,7 +216,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
   defp demo(assigns) do
     ~H"""
     <div class={[
-      "flex flex-wrap items-center gap-3.5 rounded-xl border border-dashed border-line bg-bg p-5",
+      "flex flex-wrap items-center gap-3.5 rounded-xl border border-dashed border-border bg-bg p-5",
       @class
     ]}>
       {render_slot(@inner_block)}
@@ -231,13 +231,13 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
       <div id="ui-gallery" class="flex flex-col gap-9 pb-24 font-sans text-primary">
         <div class="flex flex-col gap-2">
           <h1 class="m-0 text-[28px] font-bold">Components — แอปพนักงาน เสน่ห์ร้อยรส</h1>
-          <p class="m-0 text-muted">
+          <p class="m-0 text-text-muted">
             state ดูจาก <code>aria-pressed</code>, <code>aria-checked</code>,
             <code>aria-disabled</code>
           </p>
           <nav id="gallery-toc" class="flex flex-wrap gap-2 text-[14px] font-semibold">
             <a href="#group-web" class="underline underline-offset-4">App components</a>
-            <span class="text-muted">·</span>
+            <span class="text-text-muted">·</span>
             <a href="#group-ui" class="underline underline-offset-4">UI kit</a>
           </nav>
         </div>
@@ -257,7 +257,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
           code="<.category_tabs>"
           note="ลำดับตายตัว 7 แท็บ · scroll ลงเกิน ~40px กลายเป็นแถวเดียว sticky ปัดได้"
         >
-          <p id="active-category" class="m-0 text-[14px] text-muted">แท็บที่เลือก: {@category}</p>
+          <p id="active-category" class="m-0 text-[14px] text-text-muted">แท็บที่เลือก: {@category}</p>
         </.spec>
         <%!-- direct child of the tall page column so it can stay sticky while scrolling --%>
         <.category_tabs id="tabs" active={@category} on_select="category" class="-mt-6" />
@@ -444,7 +444,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="role={:staff}"
               usage="เปิดได้แค่ รับออเดอร์"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <.main_nav id="nav-staff" current={:orders} role={:staff} position={:absolute} />
               </div>
             </.variant_row>
@@ -454,7 +454,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="role={:manager}"
               usage="เพิ่ม จัดการเมนู"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <.main_nav id="nav-manager" current={:menu} role={:manager} position={:absolute} />
               </div>
             </.variant_row>
@@ -464,7 +464,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="role={:owner}"
               usage="เปิดได้ทุกเมนู"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <.main_nav id="nav-owner" current={:sales} role={:owner} position={:absolute} />
               </div>
             </.variant_row>
@@ -481,7 +481,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
                   value={@current_role}
                   on_select="role"
                 />
-                <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+                <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                   <.main_nav id="nav" current={:orders} role={@current_role} position={:absolute} />
                 </div>
               </div>
@@ -502,7 +502,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="count total"
               usage="ยังไม่ส่งครัว · ตัวเลขตาม Quick add"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <.order_bar
                   id="order-bar"
                   count={QuickAdd.total_count(@quick_add_counts)}
@@ -518,7 +518,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="caption cta"
               usage="เปลี่ยนข้อความได้ เช่น หน้ากลับบ้าน"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <.order_bar
                   id="order-bar-custom"
                   count={5}
@@ -894,7 +894,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               on_change="toggle"
               phx-value-switch="kitchen"
             />
-            <div class="flex items-center gap-1.5 rounded-lg border-[1.5px] border-line-soft bg-surface py-1 pr-1.5 pl-3.5">
+            <div class="flex items-center gap-1.5 rounded-lg border-[1.5px] border-border-soft bg-surface py-1 pr-1.5 pl-3.5">
               <span class="flex-1 text-[16px] font-bold">touch · 64×44 tap target</span>
               <UI.switch
                 id="switch-touch"
@@ -1105,7 +1105,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
             >
               <UI.card id="card-base" class="w-full">
                 <b class="text-[16px]">น้ำตก</b>
-                <span class="text-[14px] text-muted">เส้นใหญ่ · หมูสับ · ธรรมดา</span>
+                <span class="text-[14px] text-text-muted">เส้นใหญ่ · หมูสับ · ธรรมดา</span>
               </UI.card>
             </.variant_row>
             <.variant_row
@@ -1116,7 +1116,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
             >
               <UI.card id="card-elevated" variant={:elevated} class="w-full">
                 <b class="text-[16px]">น้ำตก</b>
-                <span class="text-[14px] text-muted">เส้นใหญ่ · หมูสับ · ธรรมดา</span>
+                <span class="text-[14px] text-text-muted">เส้นใหญ่ · หมูสับ · ธรรมดา</span>
                 <UI.note_tag>หมายเหตุ: แยกน้ำ</UI.note_tag>
               </UI.card>
             </.variant_row>
@@ -1128,7 +1128,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
             >
               <UI.card id="card-highlighted" variant={:highlighted} class="w-full">
                 <b class="text-[16px]">ชามที่ 1</b>
-                <span class="text-[14px] text-muted">เส้นเล็ก · หมูตุ๋น · พิเศษ</span>
+                <span class="text-[14px] text-text-muted">เส้นเล็ก · หมูตุ๋น · พิเศษ</span>
               </UI.card>
             </.variant_row>
           </div>
@@ -1197,7 +1197,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="current={:orders}"
               usage="รายการที่อยู่ตอนนี้ตัวหนาสี primary"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.bottom_nav
                   id="ui-nav-current"
                   items={Enum.map(@demo_nav_items, &Map.delete(&1, :disabled))}
@@ -1212,7 +1212,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="%{disabled: true}"
               usage="สีเทา aria-disabled ไม่มีกุญแจ · แตะแล้วส่ง on_disabled"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.bottom_nav
                   id="ui-nav-disabled"
                   items={@demo_nav_items}
@@ -1237,7 +1237,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="action on_action"
               usage="ยืนยันการเพิ่ม + ปุ่มยกเลิก (undo)"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.toast
                   id="toast-demo-action"
                   duration={0}
@@ -1255,7 +1255,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="(no action)"
               usage="แจ้งเตือน เช่น ไม่มีสิทธิ์"
             >
-              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="relative h-[88px] w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.toast id="toast-demo-plain" duration={0} position={:absolute} class="!bottom-5">
                   ยอดขาย เปิดได้เฉพาะเจ้าของร้าน
                 </UI.toast>
@@ -1343,7 +1343,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="back <:actions>"
               usage="หน้าย่อย เช่น โต๊ะ 1 · ย้ายโต๊ะ"
             >
-              <div class="w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.top_bar
                   id="top-bar"
                   title="โต๊ะ 1"
@@ -1360,7 +1360,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="size={:lg}"
               usage="หน้าแรก เช่น รับออเดอร์ · ไม่มีปุ่มกลับ"
             >
-              <div class="w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.top_bar id="top-bar-plain" title="รับออเดอร์" size={:lg} />
               </div>
             </.variant_row>
@@ -1370,7 +1370,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="back subtitle size={:md}"
               usage="หน้าฟอร์ม เช่น เพิ่มพนักงาน"
             >
-              <div class="w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.top_bar
                   id="top-bar-back"
                   title="เพิ่มพนักงาน"
@@ -1396,7 +1396,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="total={60}"
               usage="หน้าตัวเลือก · แถว รวม … บาท + ปุ่มหลัก"
             >
-              <div class="w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.footer_bar id="footer" total={60} class="!static">
                   <UI.button variant={:primary} block>เสร็จ · 60</UI.button>
                 </UI.footer_bar>
@@ -1408,7 +1408,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               code="<.button_row>"
               usage="สองปุ่ม เช่น ยกเลิก + บันทึก"
             >
-              <div class="w-full overflow-hidden rounded-lg border border-dashed border-line bg-bg">
+              <div class="w-full overflow-hidden rounded-lg border border-dashed border-border bg-bg">
                 <UI.footer_bar id="footer-row" class="!static">
                   <.button_row>
                     <:secondary>ยกเลิก</:secondary>

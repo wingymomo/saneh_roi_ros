@@ -490,7 +490,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
                 aria-disabled="true"
                 phx-click="soon"
                 phx-value-feature="ย้ายโต๊ะ"
-                class="h-11 cursor-pointer rounded-sm border-[1.5px] border-line bg-surface px-3 text-[14px] font-semibold opacity-55"
+                class="h-11 cursor-pointer rounded-sm border-[1.5px] border-border bg-surface px-3 text-[14px] font-semibold opacity-55"
               >
                 ย้ายโต๊ะ
               </button>
@@ -505,7 +505,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
           >
             <.icon
               name="hero-magnifying-glass"
-              class="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-muted"
+              class="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-text-muted"
             />
             <input
               type="search"
@@ -517,9 +517,9 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
               autocomplete="off"
               phx-debounce="200"
               class={[
-                "h-11 w-full rounded-md border-[1.5px] border-line bg-surface pr-3.5 pl-10 text-[16px] text-primary",
-                "outline-none transition-colors duration-150 placeholder:text-[15px] placeholder:text-icon",
-                "focus:border-2 focus:border-primary focus:bg-white"
+                "h-11 w-full rounded-md border-[1.5px] border-border bg-surface pr-3.5 pl-10 text-[16px] text-primary",
+                "outline-none transition-colors duration-150 placeholder:text-[15px] placeholder:text-icon-muted",
+                "focus:border-2 focus:border-primary focus:bg-surface-white"
               ]}
             />
           </.form>
@@ -542,7 +542,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
           />
           <div
             id="order-entries-empty"
-            class="col-span-full hidden rounded-lg border-[1.5px] border-dashed border-line-dashed px-4 py-8 text-center text-[14px] text-muted only:block"
+            class="col-span-full hidden rounded-lg border-[1.5px] border-dashed border-border-dashed px-4 py-8 text-center text-[14px] text-text-muted only:block"
           >
             {if @search == "", do: "ยังไม่มีเมนูในหมวดนี้", else: "ไม่พบเมนูที่ค้นหา"}
           </div>
@@ -595,7 +595,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
                 <h1 class="text-[22px] leading-[1.25] font-bold">
                   {if @line, do: "แก้ไขรายการ", else: @item.name}
                 </h1>
-                <span :if={@line} class="text-[13px] text-muted">
+                <span :if={@line} class="text-[13px] text-text-muted">
                   {@line.item_name} · ยังไม่ส่งครัว
                 </span>
               </div>
@@ -622,11 +622,11 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
             <div :if={@noodles? and is_nil(@line)} class="flex items-center gap-2 px-5 pt-3.5">
               <span
                 id="bowl-pill"
-                class="flex h-[26px] flex-none items-center rounded-full bg-primary px-2.5 text-[13px] font-bold text-white"
+                class="flex h-[26px] flex-none items-center rounded-full bg-primary px-2.5 text-[13px] font-bold text-on-primary"
               >
                 ชามที่ {@added_count + 1}
               </span>
-              <span class="text-[13.5px] text-muted">
+              <span class="text-[13.5px] text-text-muted">
                 {if @added == [],
                   do: "มีคนสั่งเมนูนี้อีก กด \"+ เพิ่ม แล้วสั่งชามต่อ\"",
                   else: "ค่าจากชามที่แล้วติดมา เปลี่ยนแค่ที่ต่าง"}
@@ -653,25 +653,25 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
           >
             <label for={@line_form[:note].id} class="flex items-baseline gap-2">
               <span class="text-[15px] font-bold">หมายเหตุ</span>
-              <span class="text-[13px] text-muted">ไม่บังคับ · ครัวเห็นด้วย</span>
+              <span class="text-[13px] text-text-muted">ไม่บังคับ · ครัวเห็นด้วย</span>
             </label>
             <textarea
               id={@line_form[:note].id}
               name={@line_form[:note].name}
               rows="2"
               placeholder="เช่น แยกน้ำ เส้นนุ่มๆ"
-              class="min-h-16 w-full resize-y rounded-md border-[1.5px] border-line bg-surface px-3.5 py-2.5 text-[16px] text-primary outline-none placeholder:text-[15px] placeholder:text-icon focus:border-2 focus:border-primary focus:bg-white"
+              class="min-h-16 w-full resize-y rounded-md border-[1.5px] border-border bg-surface px-3.5 py-2.5 text-[16px] text-primary outline-none placeholder:text-[15px] placeholder:text-icon-muted focus:border-2 focus:border-primary focus:bg-surface-white"
             >{Phoenix.HTML.Form.normalize_value("textarea", @line_form[:note].value)}</textarea>
           </.form>
 
           <div
             :if={is_nil(@line)}
-            class="flex min-h-[60px] items-center gap-3 rounded-lg border-[1.5px] border-line bg-surface py-2 pr-2 pl-3"
+            class="flex min-h-[60px] items-center gap-3 rounded-lg border-[1.5px] border-border bg-surface py-2 pr-2 pl-3"
           >
             <.icon name="hero-shopping-bag" class="size-[22px] flex-none" />
             <span class="flex flex-1 flex-col leading-[1.3]">
               <b class="text-[16px]">ใส่ถุงกลับบ้าน</b>
-              <small class="text-[13px] text-muted">
+              <small class="text-[13px] text-text-muted">
                 {if @noodles?, do: "ชามนี้ห่อกลับ", else: "รายการนี้ห่อกลับ"} · ไม่มีค่าถุง
               </small>
             </span>
@@ -689,7 +689,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
           <UI.footer_bar
             id="line-footer"
             class="border-t-0! bg-transparent!"
-            inner_class={[column(), "border-t border-line-soft bg-bg"]}
+            inner_class={[column(), "border-t border-border-soft bg-bg"]}
           >
             <div class="flex items-center gap-2.5">
               <button
@@ -763,18 +763,18 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     <div id="added-bowls" class="mx-5 mt-2 flex flex-col gap-1.5 rounded-lg bg-sand p-2.5">
       <div class="flex items-baseline justify-between px-1">
         <b class="text-[14px]">เพิ่มแล้ว {@count} ชาม</b>
-        <span class="text-[13px] text-note">แตะชามเพื่อแก้</span>
+        <span class="text-[13px] text-note-text">แตะชามเพื่อแก้</span>
       </div>
       <div
         :for={{line, index} <- Enum.with_index(@lines, 1)}
         id={"added-bowl-#{line.id}"}
-        class="flex items-center gap-2.5 rounded-md border-[1.5px] border-line-soft bg-white py-1 pr-1 pl-3"
+        class="flex items-center gap-2.5 rounded-md border-[1.5px] border-border-soft bg-surface-white py-1 pr-1 pl-3"
       >
         <.link
           navigate={~p"/tables/#{@table.number}/lines/#{line.id}/edit"}
           class="flex min-h-11 min-w-0 flex-1 items-center gap-2.5"
         >
-          <span class="flex size-[26px] flex-none items-center justify-center rounded-full bg-primary text-[13px] font-bold text-white">
+          <span class="flex size-[26px] flex-none items-center justify-center rounded-full bg-primary text-[13px] font-bold text-on-primary">
             {index}
           </span>
           <span class="min-w-0 flex-1 text-[14.5px] leading-[1.35]">
@@ -789,7 +789,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
           aria-label={"ลบชามที่ #{index}"}
           phx-click="remove_bowl"
           phx-value-id={line.id}
-          class="flex size-11 flex-none cursor-pointer items-center justify-center text-icon"
+          class="flex size-11 flex-none cursor-pointer items-center justify-center text-icon-muted"
         >
           <.icon name="hero-x-mark" class="size-[18px]" />
         </button>
@@ -808,11 +808,11 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     <div id={@id} class="col-span-full mt-1 flex items-baseline justify-between gap-2">
       <h2 class={[
         "font-bold",
-        if(@entry.size == :lg, do: "text-[18px]", else: "text-[14px] text-muted")
+        if(@entry.size == :lg, do: "text-[18px]", else: "text-[14px] text-text-muted")
       ]}>
         {@entry.title}
       </h2>
-      <span :if={@entry.hint} class="text-[13px] text-muted">{@entry.hint}</span>
+      <span :if={@entry.hint} class="text-[13px] text-text-muted">{@entry.hint}</span>
     </div>
     """
   end
@@ -832,10 +832,10 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
   defp menu_entry(%{entry: %{kind: :price_columns}} = assigns) do
     ~H"""
     <div id={@id} class="mt-3 flex items-end gap-2 pb-0.5">
-      <h2 class="min-w-0 flex-1 text-[14px] font-bold text-muted">{@entry.title}</h2>
+      <h2 class="min-w-0 flex-1 text-[14px] font-bold text-text-muted">{@entry.title}</h2>
       <span
         :for={column <- @entry.columns}
-        class="w-[76px] flex-none text-center text-[12.5px] font-bold text-muted"
+        class="w-[76px] flex-none text-center text-[12.5px] font-bold text-text-muted"
       >
         {column}
       </span>
@@ -845,7 +845,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
 
   defp menu_entry(%{entry: %{kind: :note}} = assigns) do
     ~H"""
-    <p id={@id} class="py-1.5 text-[12.5px] text-muted">{@entry.text}</p>
+    <p id={@id} class="py-1.5 text-[12.5px] text-text-muted">{@entry.text}</p>
     """
   end
 
@@ -854,7 +854,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     <div
       id={@id}
       data-sold-out
-      class="flex min-h-16 flex-col justify-center gap-0.5 rounded-lg border-[1.5px] border-line-soft bg-soldout px-2 py-1.5 text-center"
+      class="flex min-h-16 flex-col justify-center gap-0.5 rounded-lg border-[1.5px] border-border-soft bg-soldout px-2 py-1.5 text-center"
     >
       <span class="text-[15.5px] leading-tight font-semibold opacity-60">{title(@entry)}</span>
       <span class="self-center"><.menu_tag kind={:soldout} /></span>
@@ -873,7 +873,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
       ]}
     >
       <span class="text-[15.5px] leading-[1.25] font-semibold">{@entry.item.name}</span>
-      <span :if={short_name(@entry.item)} class="text-[12.5px] leading-[1.2] text-muted">
+      <span :if={short_name(@entry.item)} class="text-[12.5px] leading-[1.2] text-text-muted">
         {short_name(@entry.item)}
       </span>
       <.ordered_badge :if={@entry.count > 0} id={"#{@id}-count"} count={@entry.count} corner />
@@ -893,11 +893,11 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     >
       <span class="flex flex-col gap-px pr-7">
         <span class="text-[16px] leading-[1.3] font-semibold">{@entry.item.name}</span>
-        <span :if={first_choices(@entry.item)} class="text-[12.5px] leading-[1.3] text-muted">
+        <span :if={first_choices(@entry.item)} class="text-[12.5px] leading-[1.3] text-text-muted">
           {first_choices(@entry.item)}
         </span>
       </span>
-      <span class="text-[15px] text-muted">
+      <span class="text-[15px] text-text-muted">
         {Enum.map_join(@entry.item.price_variants, " / ", & &1.price)}
       </span>
       <.ordered_badge :if={@entry.count > 0} id={"#{@id}-count"} count={@entry.count} corner />
@@ -917,7 +917,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     >
       <span class="flex min-w-0 flex-1 flex-col leading-[1.3]">
         <span class="text-[16px] font-semibold">{@entry.item.name}</span>
-        <span class="truncate text-[13px] text-muted">{size_prices(@entry.item)}</span>
+        <span class="truncate text-[13px] text-text-muted">{size_prices(@entry.item)}</span>
       </span>
       <.ordered_badge :if={@entry.count > 0} id={"#{@id}-count"} count={@entry.count} />
       <.icon name="hero-chevron-right" class="size-[18px] flex-none" />
@@ -974,11 +974,11 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     ~H"""
     <div
       id={@id}
-      class="flex min-h-16 items-center gap-2 rounded-lg border-[1.5px] border-line-soft bg-surface py-1.5 pr-2 pl-4"
+      class="flex min-h-16 items-center gap-2 rounded-lg border-[1.5px] border-border-soft bg-surface py-1.5 pr-2 pl-4"
     >
       <span class="flex min-w-0 flex-1 flex-col leading-[1.2]">
         <b class="text-[16px]">{@entry.item.name}</b>
-        <small class="text-[13px] text-muted">แตะราคา = 1 ที่</small>
+        <small class="text-[13px] text-text-muted">แตะราคา = 1 ที่</small>
       </span>
       <UI.tally_button
         :for={variant <- @entry.item.price_variants}
@@ -1009,7 +1009,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     >
       <span class="flex min-w-0 flex-1 flex-col leading-[1.2]">
         <b class="text-[16px]">{@entry.title}</b>
-        <small :if={counter_caption(@entry, @quantity)} class="text-[13px] text-muted">
+        <small :if={counter_caption(@entry, @quantity)} class="text-[13px] text-text-muted">
           {counter_caption(@entry, @quantity)}
         </small>
       </span>
@@ -1035,7 +1035,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
       id={@id}
       aria-label={"สั่งแล้ว #{@count}"}
       class={[
-        "flex h-6 min-w-6 flex-none items-center justify-center rounded-full bg-primary px-1 text-[13px] font-bold text-white",
+        "flex h-6 min-w-6 flex-none items-center justify-center rounded-full bg-primary px-1 text-[13px] font-bold text-on-primary",
         @corner && "absolute top-1.5 right-1.5"
       ]}
     >
@@ -1093,7 +1093,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
         phx-click={@on_change}
         phx-value-delta="1"
         class={[
-          "cursor-pointer rounded-sm bg-primary text-white",
+          "cursor-pointer rounded-sm bg-primary text-on-primary",
           if(@size == :lg, do: "size-12 text-[24px]", else: "size-11 text-[22px]")
         ]}
         {@values}
@@ -1121,8 +1121,8 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
 
   defp item_path(table, entry), do: ~p"/tables/#{table.number}/menu/#{entry.item.id}"
 
-  defp entry_border(%{count: count}) when count > 0, do: "border-2 border-primary bg-white"
-  defp entry_border(_entry), do: "border-[1.5px] border-line-soft bg-surface hover:bg-white"
+  defp entry_border(%{count: count}) when count > 0, do: "border-2 border-primary bg-surface-white"
+  defp entry_border(_entry), do: "border-[1.5px] border-border-soft bg-surface hover:bg-surface-white"
 
   defp short_name(%Item{short_names: nil}), do: nil
   defp short_name(%Item{short_names: names}), do: names |> String.split(", ") |> List.last()
@@ -1181,8 +1181,8 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
         class={[
           "flex h-14 items-center gap-3 rounded-md pr-1.5 pl-3.5",
           if(Map.get(@picked, option.id, 0) > 0,
-            do: "border-2 border-primary bg-white",
-            else: "border-[1.5px] border-line bg-surface"
+            do: "border-2 border-primary bg-surface-white",
+            else: "border-[1.5px] border-border bg-surface"
           )
         ]}
       >
@@ -1224,7 +1224,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     ~H"""
     <div class="flex items-baseline gap-2">
       <h2 class="text-[15px] font-bold">{@title}</h2>
-      <span class="text-[13px] text-muted">{@caption}</span>
+      <span class="text-[13px] text-text-muted">{@caption}</span>
     </div>
     """
   end

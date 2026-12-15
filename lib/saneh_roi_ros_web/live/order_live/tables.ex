@@ -98,7 +98,7 @@ defmodule SanehRoiRosWeb.OrderLive.Tables do
         <:top>
           <header class="px-4 pt-3.5 pb-2.5 md:px-6 md:pt-5 lg:px-8">
             <h1 class="text-[22px] leading-tight font-bold">รับออเดอร์</h1>
-            <p id="table-status" class="text-[14px] text-muted">
+            <p id="table-status" class="text-[14px] text-text-muted">
               มีลูกค้า {@busy_count} โต๊ะ · ว่าง {@free_count} โต๊ะ
             </p>
           </header>
@@ -109,20 +109,20 @@ defmodule SanehRoiRosWeb.OrderLive.Tables do
               aria-disabled="true"
               phx-click="soon"
               phx-value-feature="ซื้อกลับบ้าน"
-              class="flex h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-primary text-[17px] font-bold text-white opacity-55 md:max-w-sm"
+              class="flex h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-primary text-[17px] font-bold text-on-primary opacity-55 md:max-w-sm"
             >
               <.icon name="hero-shopping-bag" class="size-[22px]" /> ซื้อกลับบ้าน
             </button>
           </div>
           <div
             id="table-legend"
-            class="flex flex-wrap gap-x-3.5 gap-y-1 px-4 text-[13px] text-muted md:px-6 lg:px-8"
+            class="flex flex-wrap gap-x-3.5 gap-y-1 px-4 text-[13px] text-text-muted md:px-6 lg:px-8"
           >
             <span class="flex items-center gap-1.5">
-              <span class="size-3 rounded-[4px] border-[1.5px] border-line-dashed bg-surface" /> ว่าง
+              <span class="size-3 rounded-[4px] border-[1.5px] border-border-dashed bg-surface" /> ว่าง
             </span>
             <span class="flex items-center gap-1.5">
-              <span class="size-3 rounded-[4px] bg-wait" /> มีลูกค้า · #คิวทุกรอบ
+              <span class="size-3 rounded-[4px] bg-wait-bg" /> มีลูกค้า · #คิวทุกรอบ
             </span>
             <span>ว่างได้เมื่อคิดเงินแล้ว</span>
           </div>
@@ -148,7 +148,7 @@ defmodule SanehRoiRosWeb.OrderLive.Tables do
         :if={@sent}
         id="sent-banner"
         role="status"
-        class="fixed inset-x-3 bottom-[84px] z-30 mx-auto flex min-h-16 max-w-[366px] items-center gap-3 rounded-xl bg-primary px-4 py-2.5 text-white shadow-bar md:bottom-6 md:left-28 lg:left-60"
+        class="fixed inset-x-3 bottom-[84px] z-30 mx-auto flex min-h-16 max-w-[366px] items-center gap-3 rounded-xl bg-primary px-4 py-2.5 text-on-primary shadow-bar md:bottom-6 md:left-28 lg:left-60"
       >
         <span class="flex size-9 flex-none items-center justify-center rounded-full bg-primary-tint text-primary">
           <.icon name="hero-check" class="size-[22px]" />
@@ -164,7 +164,7 @@ defmodule SanehRoiRosWeb.OrderLive.Tables do
         :if={@paid && !@sent}
         id="paid-banner"
         role="status"
-        class="fixed inset-x-3 bottom-[84px] z-30 mx-auto flex min-h-16 max-w-[366px] items-center gap-3 rounded-xl bg-primary px-4 py-2.5 text-white shadow-bar md:bottom-6 md:left-28 lg:left-60"
+        class="fixed inset-x-3 bottom-[84px] z-30 mx-auto flex min-h-16 max-w-[366px] items-center gap-3 rounded-xl bg-primary px-4 py-2.5 text-on-primary shadow-bar md:bottom-6 md:left-28 lg:left-60"
       >
         <span class="flex size-9 flex-none items-center justify-center rounded-full bg-primary-tint text-primary">
           <.icon name="hero-banknotes" class="size-[22px]" />

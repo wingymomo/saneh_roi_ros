@@ -40,8 +40,8 @@ defmodule SanehRoiRosWeb.OptionGroupRow do
 
   defp option_group_class(extra) do
     [
-      "flex w-full cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-line-soft bg-surface",
-      "py-3.5 pr-3 pl-4 text-left text-primary transition-colors duration-150 hover:bg-white",
+      "flex w-full cursor-pointer items-center gap-3 rounded-xl border-[1.5px] border-border-soft bg-surface",
+      "py-3.5 pr-3 pl-4 text-left text-primary transition-colors duration-150 hover:bg-surface-white",
       extra
     ]
   end
@@ -57,9 +57,9 @@ defmodule SanehRoiRosWeb.OptionGroupRow do
         {@name}
         <.menu_tag kind={@selection} />
       </span>
-      <span class="text-[14px] text-muted">{Enum.join(@options, " · ")}</span>
+      <span class="text-[14px] text-text-muted">{Enum.join(@options, " · ")}</span>
     </span>
-    <SanehRoiRosUI.icon name="hero-chevron-right" class="size-5 flex-none text-icon" />
+    <SanehRoiRosUI.icon name="hero-chevron-right" class="size-5 flex-none text-icon-muted" />
     """
   end
 end

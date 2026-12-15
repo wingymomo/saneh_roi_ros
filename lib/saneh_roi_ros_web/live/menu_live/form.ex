@@ -249,14 +249,14 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             size={:md}
             back={@base_path}
             back_patch
-            class="border-b border-line-soft pb-2"
+            class="border-b border-border-soft pb-2"
             inner_class={item_column()}
           />
         </:top>
         <div class="flex flex-col gap-2.5 pt-2">
           <div class="flex flex-col gap-0.5">
             <span class="text-[14px] font-semibold">ใช้ชุดที่มีอยู่แล้ว</span>
-            <span class="text-[13px] text-muted">แตะเพื่อเพิ่มให้เมนูนี้ · ชุดเดียวกันใช้ได้หลายเมนู</span>
+            <span class="text-[13px] text-text-muted">แตะเพื่อเพิ่มให้เมนูนี้ · ชุดเดียวกันใช้ได้หลายเมนู</span>
           </div>
           <div class="grid grid-cols-1 items-start gap-2.5 md:grid-cols-2 md:gap-3">
             <.option_group_row
@@ -272,7 +272,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           <p
             :if={@available_groups == []}
             id="pick-group-empty"
-            class="rounded-lg bg-sand px-3.5 py-3 text-[14px] text-note"
+            class="rounded-lg bg-sand px-3.5 py-3 text-[14px] text-note-text"
           >
             ยังไม่มีชุดตัวเลือกอื่น
           </p>
@@ -309,7 +309,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             size={:md}
             back={@base_path}
             back_patch
-            class="border-b border-line-soft pb-2"
+            class="border-b border-border-soft pb-2"
             inner_class={group_column()}
           />
         </:top>
@@ -344,7 +344,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             <div :if={multi?(@group_form)} id="group-max" class="flex min-h-12 items-center gap-2">
               <span class="flex flex-1 flex-col leading-[1.3]">
                 <span class="text-[15px]">เลือกได้สูงสุด</span>
-                <small class="text-[13px] text-muted">กันพนักงานกดเกิน</small>
+                <small class="text-[13px] text-text-muted">กันพนักงานกดเกิน</small>
               </span>
               <input
                 type="hidden"
@@ -372,7 +372,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 value="1"
                 phx-click={JS.dispatch("change")}
                 aria-label="เพิ่มจำนวน"
-                class="size-11 flex-none cursor-pointer rounded-sm bg-primary text-[22px] text-white"
+                class="size-11 flex-none cursor-pointer rounded-sm bg-primary text-[22px] text-on-primary"
               >
                 +
               </button>
@@ -382,9 +382,9 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           <div class="flex flex-col gap-2.5">
             <div class="flex items-baseline justify-between">
               <span class="text-[14px] font-semibold">ตัวเลือก</span>
-              <span class="text-[13px] text-muted">บวกราคา (บาท)</span>
+              <span class="text-[13px] text-text-muted">บวกราคา (บาท)</span>
             </div>
-            <div class="overflow-hidden rounded-xl border-[1.5px] border-line-soft bg-surface">
+            <div class="overflow-hidden rounded-xl border-[1.5px] border-border-soft bg-surface">
               <div id="group-options" class="[&>*]:border-b [&>*]:border-divider">
                 <.inputs_for :let={of} field={@group_form[:options]}>
                   <div id={"option-row-#{of.index}"} class="flex items-start gap-2.5 py-2 pr-2 pl-3">
@@ -412,7 +412,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                       value={of.index}
                       phx-click={JS.dispatch("change")}
                       aria-label={"ลบ #{of[:name].value}"}
-                      class="flex size-11 flex-none cursor-pointer items-center justify-center rounded-sm text-icon transition-colors hover:bg-white hover:text-danger"
+                      class="flex size-11 flex-none cursor-pointer items-center justify-center rounded-sm text-icon-muted transition-colors hover:bg-surface-white hover:text-danger"
                     >
                       <.icon name="hero-x-mark" class="size-[18px]" />
                     </button>
@@ -426,7 +426,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 name="group[options_sort][]"
                 value="new"
                 phx-click={JS.dispatch("change")}
-                class="h-12 w-full cursor-pointer px-4 text-left text-[15px] font-semibold text-primary transition-colors hover:bg-white"
+                class="h-12 w-full cursor-pointer px-4 text-left text-[15px] font-semibold text-primary transition-colors hover:bg-surface-white"
               >
                 + เพิ่มตัวเลือก
               </button>
@@ -437,7 +437,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             >
               {msg}
             </p>
-            <p class="text-[13px] leading-normal text-muted">
+            <p class="text-[13px] leading-normal text-text-muted">
               ราคาต่างกันตามขนาด ใส่คั่นด้วย / ตามลำดับขนาด เช่น ทะเล 40 / 70
             </p>
           </div>
@@ -495,7 +495,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             title={@page_title}
             size={:md}
             back={~p"/menu?#{back_query(@form)}"}
-            class="border-b border-line-soft pb-2"
+            class="border-b border-border-soft pb-2"
             inner_class={item_column()}
           />
         </:top>
@@ -523,7 +523,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 field={@form[:drink_group]}
                 options={Item.drink_groups()}
               />
-              <small class="text-[13px] text-muted">กลุ่มบอกว่าเมนูไปอยู่ส่วนไหนในแท็บเครื่องดื่ม</small>
+              <small class="text-[13px] text-text-muted">กลุ่มบอกว่าเมนูไปอยู่ส่วนไหนในแท็บเครื่องดื่ม</small>
             </div>
 
             <div class="grid grid-cols-1 items-start gap-7 md:grid-cols-2 md:gap-4">
@@ -544,9 +544,9 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             <div class="flex flex-col gap-2.5">
               <div class="flex items-baseline justify-between">
                 <span class="text-[14px] font-semibold">{size_title(category_name(@form, @categories))}</span>
-                <span class="text-[13px] text-muted">ชื่อขนาด · ราคา (บาท)</span>
+                <span class="text-[13px] text-text-muted">ชื่อขนาด · ราคา (บาท)</span>
               </div>
-              <div class="overflow-hidden rounded-xl border-[1.5px] border-line-soft bg-surface">
+              <div class="overflow-hidden rounded-xl border-[1.5px] border-border-soft bg-surface">
                 <div id="item-variants" class="[&>*]:border-b [&>*]:border-divider">
                   <.inputs_for :let={vf} field={@form[:price_variants]}>
                     <div
@@ -569,7 +569,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                         min="0"
                         placeholder="0"
                         class="w-[88px]"
-                        input_class="text-right text-[17px] font-semibold border-line"
+                        input_class="text-right text-[17px] font-semibold border-border"
                       />
                       <button
                         :if={vf.index > 0}
@@ -579,7 +579,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                         value={vf.index}
                         phx-click={JS.dispatch("change")}
                         aria-label={"ลบขนาด #{vf[:name].value}"}
-                        class="flex size-11 flex-none cursor-pointer items-center justify-center rounded-sm text-icon transition-colors hover:bg-white hover:text-danger"
+                        class="flex size-11 flex-none cursor-pointer items-center justify-center rounded-sm text-icon-muted transition-colors hover:bg-surface-white hover:text-danger"
                       >
                         <.icon name="hero-x-mark" class="size-[18px]" />
                       </button>
@@ -594,7 +594,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                   name="item[variants_sort][]"
                   value="new"
                   phx-click={JS.dispatch("change")}
-                  class="h-12 w-full cursor-pointer px-4 text-left text-[15px] font-semibold text-primary transition-colors hover:bg-white"
+                  class="h-12 w-full cursor-pointer px-4 text-left text-[15px] font-semibold text-primary transition-colors hover:bg-surface-white"
                 >
                   {add_size_label(category_name(@form, @categories))}
                 </button>
@@ -608,7 +608,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
               <p
                 :if={size_hint(category_name(@form, @categories), brewed?(@form))}
                 id="item-size-hint"
-                class="text-[13px] leading-normal text-muted"
+                class="text-[13px] leading-normal text-text-muted"
               >
                 {size_hint(category_name(@form, @categories), brewed?(@form))}
               </p>
@@ -617,7 +617,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             <div class="flex flex-col gap-2.5">
               <div class="flex flex-col gap-0.5">
                 <span class="text-[14px] font-semibold">ตัวเลือกตอนสั่ง</span>
-                <span class="text-[13px] text-muted">สิ่งที่พนักงานต้องถามลูกค้า แตะเพื่อแก้</span>
+                <span class="text-[13px] text-text-muted">สิ่งที่พนักงานต้องถามลูกค้า แตะเพื่อแก้</span>
               </div>
               <UI.hint :if={brewed?(@form) and @attached_ids == []} id="item-brewed-hint">
                 น้ำชงไม่มีตัวเลือก · ชงสูตรเดียว · หน้ารับออเดอร์แตะขนาดแล้วเพิ่มเลย
@@ -636,7 +636,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 :if={@attached_ids == [] and not brewed?(@form)}
                 id="add-group"
                 patch={"#{@base_path}?group=pick"}
-                class="rounded-lg border-[1.5px] border-dashed border-line-dashed bg-surface p-3.5 text-center text-[14px] text-muted transition-colors hover:bg-white"
+                class="rounded-lg border-[1.5px] border-dashed border-border-dashed bg-surface p-3.5 text-center text-[14px] text-text-muted transition-colors hover:bg-surface-white"
               >
                 ไม่มี · <span class="font-semibold text-primary underline">+ เพิ่มตัวเลือก</span>
               </.link>
@@ -744,10 +744,10 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
         value={@value || Phoenix.HTML.Form.normalize_value(@type, @field.value)}
         aria-invalid={@errors != [] && "true"}
         class={[
-          "h-11 w-full min-w-0 rounded-sm border-[1.5px] bg-white px-3 text-[16px] text-primary outline-none",
-          "transition-colors duration-150 placeholder:font-normal placeholder:text-icon",
+          "h-11 w-full min-w-0 rounded-sm border-[1.5px] bg-surface-white px-3 text-[16px] text-primary outline-none",
+          "transition-colors duration-150 placeholder:font-normal placeholder:text-icon-muted",
           "focus:border-2 focus:border-primary focus:px-[11.5px]",
-          if(@errors == [], do: "border-line-soft", else: "border-danger"),
+          if(@errors == [], do: "border-border-soft", else: "border-danger"),
           @input_class
         ]}
         {@rest}
@@ -774,13 +774,13 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
         "flex cursor-pointer items-center gap-3",
         if(@plain,
           do: "min-h-12",
-          else: "rounded-xl border-[1.5px] border-line-soft bg-surface py-3 pr-3 pl-4"
+          else: "rounded-xl border-[1.5px] border-border-soft bg-surface py-3 pr-3 pl-4"
         )
       ]}
     >
       <span class="flex flex-1 flex-col gap-0.5">
         <span class={if(@plain, do: "text-[15px]", else: "text-[16px] font-bold")}>{@title}</span>
-        <small :if={@subtitle} class="text-[13px] text-muted">{@subtitle}</small>
+        <small :if={@subtitle} class="text-[13px] text-text-muted">{@subtitle}</small>
       </span>
       <input type="hidden" name={@field.name} value="false" />
       <input
@@ -801,7 +801,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
         ]}
       >
         <span class={[
-          "block size-6 rounded-full bg-white shadow-sm transition-transform duration-200",
+          "block size-6 rounded-full bg-surface-white shadow-sm transition-transform duration-200",
           @checked && "translate-x-[22px]"
         ]} />
       </span>
@@ -827,8 +827,8 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           "flex h-11 cursor-pointer items-center justify-center rounded-sm text-[15px] transition-colors duration-150",
           "has-focus-visible:outline-2 has-focus-visible:outline-primary",
           if(to_string(@field.value) == value,
-            do: "bg-white font-bold text-primary",
-            else: "text-muted hover:text-primary"
+            do: "bg-surface-white font-bold text-primary",
+            else: "text-text-muted hover:text-primary"
           )
         ]}
       >
@@ -860,8 +860,8 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           "flex h-11 cursor-pointer items-center justify-center rounded-md border-[1.5px] text-[15px]",
           "transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-primary",
           if(@field.value == option,
-            do: "border-primary bg-primary font-semibold text-white",
-            else: "border-line bg-surface text-primary hover:bg-white"
+            do: "border-primary bg-primary font-semibold text-on-primary",
+            else: "border-border bg-surface text-primary hover:bg-surface-white"
           )
         ]}
       >
@@ -888,7 +888,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
     ~H"""
     <div id="item-preview" class="flex flex-col gap-2.5">
       <span class="text-[14px] font-semibold">ตัวอย่าง (หน้ารับออเดอร์)</span>
-      <div class="flex items-center gap-2 rounded-xl border-[1.5px] border-line-soft bg-white p-3.5">
+      <div class="flex items-center gap-2 rounded-xl border-[1.5px] border-border-soft bg-surface-white p-3.5">
         <span class="min-w-0 flex-1 text-[15px] font-semibold">{@preview.name}</span>
         <button
           :for={{v, i} <- Enum.with_index(@preview.variants)}
@@ -900,21 +900,21 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           class={[
             "flex h-11 min-w-16 flex-none cursor-pointer flex-col items-center justify-center rounded-md border-[1.5px] px-2 leading-tight transition active:scale-95",
             if(i == @preview.variant,
-              do: "border-primary bg-primary text-white",
-              else: "border-line bg-surface"
+              do: "border-primary bg-primary text-on-primary",
+              else: "border-border bg-surface"
             )
           ]}
         >
           <small
             :if={v.name != to_string(v.price)}
-            class={["text-[11px]", if(i == @preview.variant, do: "text-white", else: "text-muted")]}
+            class={["text-[11px]", if(i == @preview.variant, do: "text-on-primary", else: "text-text-muted")]}
           >
             {v.name}
           </small>
           <b class="text-[17px]">{v.price}</b>
         </button>
       </div>
-      <p class="text-[13px] leading-normal text-muted">
+      <p class="text-[13px] leading-normal text-text-muted">
         มีหลายขนาดแต่ไม่มีตัวเลือก จะแสดงเป็นปุ่มราคาแบบนี้เอง แตะทีเดียวก็เพิ่ม
       </p>
     </div>
@@ -925,7 +925,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
     ~H"""
     <div id="item-preview" class="flex flex-col gap-2.5">
       <span class="text-[14px] font-semibold">ตัวอย่าง (หน้ารับออเดอร์)</span>
-      <div class="flex flex-col gap-3.5 rounded-xl border-[1.5px] border-line-soft bg-white p-4">
+      <div class="flex flex-col gap-3.5 rounded-xl border-[1.5px] border-border-soft bg-surface-white p-4">
         <span class="text-[18px] font-bold">{@preview.name}</span>
         <.preview_group
           :if={length(@preview.variants) > 1}
@@ -957,8 +957,8 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
             end
           }
         />
-        <div class="flex items-baseline justify-between border-t border-dashed border-line pt-3">
-          <span class="text-[15px] text-muted">ราคา</span>
+        <div class="flex items-baseline justify-between border-t border-dashed border-border pt-3">
+          <span class="text-[15px] text-text-muted">ราคา</span>
           <span id="item-preview-price" class="text-[32px] leading-[1.1] font-bold">
             {@preview.price} <span class="text-[16px] font-semibold">บาท</span>
           </span>
@@ -974,7 +974,7 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
   defp preview_group(assigns) do
     ~H"""
     <div class="flex flex-col gap-1.5">
-      <span class="text-[13px] text-muted">{@label}</span>
+      <span class="text-[13px] text-text-muted">{@label}</span>
       <div class="flex flex-wrap gap-1.5">
         <button
           :for={chip <- @chips}
@@ -985,8 +985,8 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
           class={[
             "cursor-pointer rounded-full border px-3 py-1.5 text-[14px] transition active:scale-95",
             if(chip.selected,
-              do: "border-primary bg-primary text-white",
-              else: "border-line bg-white hover:border-primary"
+              do: "border-primary bg-primary text-on-primary",
+              else: "border-border bg-surface-white hover:border-primary"
             )
           ]}
           {chip.values}

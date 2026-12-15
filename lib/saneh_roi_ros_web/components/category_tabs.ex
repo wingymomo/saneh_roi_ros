@@ -41,7 +41,7 @@ defmodule SanehRoiRosWeb.CategoryTabs do
       phx-hook=".CategoryTabs"
       data-threshold={@threshold}
       class={[
-        "category-tabs relative z-10 flex flex-wrap gap-1.5 border-b border-line-soft bg-bg px-4 pt-0.5 pb-3",
+        "category-tabs relative z-10 flex flex-wrap gap-1.5 border-b border-border-soft bg-bg px-4 pt-0.5 pb-3",
         "data-compact:sticky data-compact:top-0 data-compact:flex-nowrap data-compact:overflow-x-auto",
         "data-compact:pt-2 data-compact:shadow-header",
         @class
@@ -60,8 +60,8 @@ defmodule SanehRoiRosWeb.CategoryTabs do
           "h-[38px] flex-none cursor-pointer rounded-full border-[1.5px] px-3.5 text-[15px] whitespace-nowrap",
           "transition-colors duration-150",
           if(category == @active,
-            do: "border-primary bg-primary font-bold text-white",
-            else: "border-line bg-surface font-medium text-primary hover:bg-white"
+            do: "border-primary bg-primary font-bold text-on-primary",
+            else: "border-border bg-surface font-medium text-primary hover:bg-surface-white"
           )
         ]}
       >

@@ -69,17 +69,17 @@ defmodule SanehRoiRosUI.Buttons do
   end
 
   defp variant_classes(:primary),
-    do: "border-0 bg-primary font-bold text-white hover:bg-primary-hover active:bg-primary-hover"
+    do: "border-0 bg-primary font-bold text-on-primary hover:bg-primary-hover active:bg-primary-hover"
 
   defp variant_classes(:secondary),
-    do: "border-[1.5px] border-line bg-surface text-primary hover:bg-white"
+    do: "border-[1.5px] border-border bg-surface text-primary hover:bg-surface-white"
 
   defp variant_classes(:dashed),
     do:
-      "border-[1.5px] border-dashed border-line-dashed bg-transparent text-primary hover:bg-surface"
+      "border-[1.5px] border-dashed border-border-dashed bg-transparent text-primary hover:bg-surface"
 
   defp variant_classes(:danger),
-    do: "border-[1.5px] border-line bg-surface text-danger hover:bg-white"
+    do: "border-[1.5px] border-border bg-surface text-danger hover:bg-surface-white"
 
   defp size_classes(_variant, :sm), do: "h-10 min-h-10 rounded-sm px-3 text-[14px]"
   defp size_classes(:primary, :lg), do: "h-14 rounded-lg text-[17px]"

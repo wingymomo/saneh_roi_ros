@@ -40,7 +40,7 @@ defmodule SanehRoiRosUI.LayoutTest do
 
       assert attr(doc, "#a", "data-variant") == "base"
       assert "bg-surface" in classes(doc, "#a")
-      assert "bg-white" in classes(doc, "#b")
+      assert "bg-surface-white" in classes(doc, "#b")
       assert "border-2" in classes(doc, "#c")
       assert "border-primary" in classes(doc, "#c")
     end
@@ -110,7 +110,7 @@ defmodule SanehRoiRosUI.LayoutTest do
       <UI.note_tag id="n">หมายเหตุ: แยกน้ำ</UI.note_tag>
       """)
 
-    assert text(doc, "span.text-muted") == "จัดการพนักงาน"
+    assert text(doc, "span.text-text-muted") == "จัดการพนักงาน"
     assert "bg-sand" in classes(doc, "#h")
     assert "text-brown" in classes(doc, "#n")
   end
