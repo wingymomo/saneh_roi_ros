@@ -5,4 +5,4 @@ elixir = "1.20.5-otp-29"
 bun = "1.4.5"
 # Used by the Wallaby feature tests (test/saneh_roi_ros_web/features).
 # Must match the installed Chrome's major version; bump together with Chrome.
-chromedriver = "158"
+chromedriver = "159"
