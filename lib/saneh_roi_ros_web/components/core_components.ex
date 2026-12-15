@@ -8,12 +8,10 @@ defmodule SanehRoiRosWeb.CoreComponents do
   with doc strings and declarative assigns. You may customize and style
   them in any way you want, based on your application growth and needs.
 
-  The foundation for styling is Tailwind CSS, a utility-first CSS framework,
-  augmented with daisyUI, a Tailwind CSS plugin that provides UI components
-  and themes. Here are useful references:
-
-    * [daisyUI](https://daisyui.com/docs/intro/) - a good place to get
-      started and see the available components.
+  The foundation for styling is Tailwind CSS with the design's color tokens
+  (`bg-primary`, `text-text-muted`, `border-border`, … in `app.css`). The
+  app's own screens use `SanehRoiRosUI`; these are the generator's building
+  blocks, styled to match. Here are useful references:
 
     * [Tailwind CSS](https://tailwindcss.com) - the foundational framework
       we build on. You will use it for layout, sizing, flexbox, grid, and
@@ -63,23 +61,28 @@ defmodule SanehRoiRosWeb.CoreComponents do
       id={@id}
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
-      class="toast toast-top toast-end z-50"
+      class="fixed inset-x-3 top-3 z-50 mx-auto max-w-[366px] sm:right-4 sm:left-auto sm:w-96"
       {@rest}
     >
       <div class={[
-        "alert w-80 sm:w-96 max-w-80 sm:max-w-96 text-wrap",
-        @kind == :info && "alert-info",
-        @kind == :error && "alert-error"
+        "flex items-start gap-3 rounded-xl px-4 py-3 text-[15px] leading-[1.35] text-wrap",
+        @kind == :info && "bg-primary text-on-primary shadow-[0_6px_20px_rgba(5,76,76,0.28)]",
+        @kind == :error &&
+          "border-2 border-danger bg-danger-soft text-danger-text shadow-[0_6px_20px_rgba(164,67,44,0.22)]"
       ]}>
-        <.icon :if={@kind == :info} name="hero-information-circle" class="size-5 shrink-0" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle" class="size-5 shrink-0" />
+        <.icon :if={@kind == :info} name="hero-information-circle" class="mt-px size-5 shrink-0" />
+        <.icon :if={@kind == :error} name="hero-exclamation-triangle" class="mt-px size-5 shrink-0" />
         <div>
-          <p :if={@title} class="font-semibold">{@title}</p>
+          <p :if={@title} class="font-bold">{@title}</p>
           <p>{msg}</p>
         </div>
         <div class="flex-1" />
-        <button type="button" class="group self-start cursor-pointer" aria-label={gettext("close")}>
-          <.icon name="hero-x-mark" class="size-5 opacity-40 group-hover:opacity-70" />
+        <button
+          type="button"
+          class="group -my-1 -mr-1 flex size-8 shrink-0 cursor-pointer items-center justify-center"
+          aria-label={gettext("close")}
+        >
+          <.icon name="hero-x-mark" class="size-5 opacity-60 group-hover:opacity-100" />
         </button>
       </div>
     </div>
@@ -101,11 +104,18 @@ defmodule SanehRoiRosWeb.CoreComponents do
   slot :inner_block, required: true
 
   def button(%{rest: rest} = assigns) do
-    variants = %{"primary" => "btn-primary", nil => "btn-primary btn-soft"}
+    variants = %{
+      "primary" => "bg-primary text-on-primary hover:bg-primary-hover",
+      nil => "bg-primary-tint text-primary hover:brightness-95"
+    }
 
     assigns =
       assign_new(assigns, :class, fn ->
-        ["btn", Map.fetch!(variants, assigns[:variant])]
+        [
+          "inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-md px-4",
+          "text-[15px] font-bold transition disabled:cursor-not-allowed disabled:opacity-50",
+          Map.fetch!(variants, assigns[:variant])
+        ]
       end)
 
     if rest[:href] || rest[:navigate] || rest[:patch] do
@@ -212,7 +222,7 @@ defmodule SanehRoiRosWeb.CoreComponents do
       end)
 
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-3 flex flex-col">
       <label for={@id}>
         <input
           type="hidden"
@@ -221,14 +231,14 @@ defmodule SanehRoiRosWeb.CoreComponents do
           disabled={@rest[:disabled]}
           form={@rest[:form]}
         />
-        <span class="label">
+        <span class="flex items-center gap-2 text-[15px] font-semibold text-text">
           <input
             type="checkbox"
             id={@id}
             name={@name}
             value="true"
             checked={@checked}
-            class={@class || "checkbox checkbox-sm"}
+            class={@class || "size-5 accent-primary"}
             {@rest}
           />{@label}
         </span>
@@ -240,13 +250,17 @@ defmodule SanehRoiRosWeb.CoreComponents do
 
   def input(%{type: "select"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-3 flex flex-col">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-1.5 block text-[15px] font-semibold text-text">{@label}</span>
         <select
           id={@id}
           name={@name}
-          class={[@class || "w-full select", @errors != [] && (@error_class || "select-error")]}
+          class={[
+            @class ||
+              "w-full rounded-md border-[1.5px] border-border bg-surface px-3.5 text-[16px] text-text outline-none focus:border-2 focus:border-primary focus:bg-surface-white h-12",
+            @errors != [] && (@error_class || "border-danger")
+          ]}
           multiple={@multiple}
           {@rest}
         >
@@ -261,15 +275,16 @@ defmodule SanehRoiRosWeb.CoreComponents do
 
   def input(%{type: "textarea"} = assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-3 flex flex-col">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-1.5 block text-[15px] font-semibold text-text">{@label}</span>
         <textarea
           id={@id}
           name={@name}
           class={[
-            @class || "w-full textarea",
-            @errors != [] && (@error_class || "textarea-error")
+            @class ||
+              "w-full rounded-md border-[1.5px] border-border bg-surface px-3.5 text-[16px] text-text outline-none focus:border-2 focus:border-primary focus:bg-surface-white min-h-24 py-2.5",
+            @errors != [] && (@error_class || "border-danger")
           ]}
           {@rest}
         >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
@@ -282,17 +297,18 @@ defmodule SanehRoiRosWeb.CoreComponents do
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
     ~H"""
-    <div class="fieldset mb-2">
+    <div class="mb-3 flex flex-col">
       <label for={@id}>
-        <span :if={@label} class="label mb-1">{@label}</span>
+        <span :if={@label} class="mb-1.5 block text-[15px] font-semibold text-text">{@label}</span>
         <input
           type={@type}
           name={@name}
           id={@id}
           value={Phoenix.HTML.Form.normalize_value(@type, @value)}
           class={[
-            @class || "w-full input",
-            @errors != [] && (@error_class || "input-error")
+            @class ||
+              "w-full rounded-md border-[1.5px] border-border bg-surface px-3.5 text-[16px] text-text outline-none focus:border-2 focus:border-primary focus:bg-surface-white h-12",
+            @errors != [] && (@error_class || "border-danger")
           ]}
           {@rest}
         />
@@ -305,7 +321,7 @@ defmodule SanehRoiRosWeb.CoreComponents do
   # Helper used by inputs to generate form errors
   defp error(assigns) do
     ~H"""
-    <p class="mt-1.5 flex gap-2 items-center text-sm text-error">
+    <p class="mt-1.5 flex items-center gap-2 text-[14px] text-danger">
       <.icon name="hero-exclamation-circle" class="size-5" />
       {render_slot(@inner_block)}
     </p>
@@ -323,10 +339,10 @@ defmodule SanehRoiRosWeb.CoreComponents do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", "pb-4"]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8">
+        <h1 class="text-[22px] leading-8 font-bold text-text">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="text-sm text-base-content/70">
+        <p :if={@subtitle != []} class="text-[14px] text-text-muted">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -367,7 +383,7 @@ defmodule SanehRoiRosWeb.CoreComponents do
       end
 
     ~H"""
-    <table class="table table-zebra">
+    <table class="w-full text-left text-[15px] text-text [&_td]:px-3 [&_td]:py-2.5 [&_th]:px-3 [&_th]:py-2 [&_th]:text-[13px] [&_th]:font-semibold [&_th]:text-text-muted [&_tbody_tr:nth-child(even)]:bg-surface [&_tbody_tr]:border-t [&_tbody_tr]:border-divider">
       <thead>
         <tr>
           <th :for={col <- @col}>{col[:label]}</th>
@@ -414,10 +430,10 @@ defmodule SanehRoiRosWeb.CoreComponents do
 
   def list(assigns) do
     ~H"""
-    <ul class="list">
-      <li :for={item <- @item} class="list-row">
-        <div class="list-col-grow">
-          <div class="font-bold">{item.title}</div>
+    <ul class="divide-y divide-divider">
+      <li :for={item <- @item} class="py-3">
+        <div>
+          <div class="text-[13px] font-semibold text-text-muted">{item.title}</div>
           <div>{render_slot(item)}</div>
         </div>
       </li>

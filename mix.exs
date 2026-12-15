@@ -59,13 +59,6 @@ defmodule SanehRoiRos.MixProject do
        app: false,
        compile: false,
        depth: 1},
-      {:daisyui,
-       github: "saadeghi/daisyui",
-       tag: "v5.5.20",
-       sparse: "packages/bundle",
-       app: false,
-       compile: false,
-       depth: 1},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
       {:telemetry_metrics, "~> 1.0"},
@@ -91,7 +84,11 @@ defmodule SanehRoiRos.MixProject do
       "ecto.reset": ["ecto.drop", "ecto.setup"],
       # assets are built so Wallaby feature tests load the real app.js/app.css
       test: ["ecto.create --quiet", "ecto.migrate --quiet", "assets.build", "test"],
-      "assets.setup": ["tailwind.install --if-missing", "esbuild.install --if-missing"],
+      "assets.setup": [
+        "tailwind.install --if-missing",
+        "esbuild.install --if-missing",
+        "cmd --cd assets bun install --frozen-lockfile"
+      ],
       "assets.build": ["compile", "tailwind saneh_roi_ros", "esbuild saneh_roi_ros"],
       "assets.deploy": [
         "tailwind saneh_roi_ros --minify",
