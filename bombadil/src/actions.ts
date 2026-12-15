@@ -43,6 +43,10 @@ const page = extract((state) => {
           }
         : null,
     itemForm: d.getElementById("item-form") !== null,
+    itemSheet: d.getElementById("order-item") !== null,
+    // Below md the main nav only shows on / and /menu; from md up it is a
+    // side nav on every page.
+    narrow: state.window.innerWidth < 768,
     menuSearching:
       ((d.getElementById("menu-search-q") as HTMLInputElement | null)?.value ?? "") !== "",
   };
@@ -67,13 +71,32 @@ const clickedId = (action: ActionTemplate) =>
 // most clicks, so they get a share of their own.
 const isChip = (action: ActionTemplate) => /^(option|size)-\d/.test(clickedId(action));
 const chipClicks = appClicks.filter(isChip);
-const otherClicks = appClicks.filter((action) => !isChip(action));
 
-// The main nav (รับออเดอร์ / จัดการเมนู) gets extra weight so both halves of
-// the app are explored; phones only show it on / and /menu.
-const navClicks = appClicks.filter((action) =>
-  clickedId(action).startsWith("bottom-nav-"),
+// Main nav items: รับออเดอร์ / จัดการเมนู lead somewhere; ยอดขาย / บัญชี /
+// ตั้งค่า are greyed out and only show a "ยังไม่เปิดใช้งาน" toast.
+const UNBUILT_NAV = /^bottom-nav-(sales|accounts|settings)$/;
+const isNav = (action: ActionTemplate) => clickedId(action).startsWith("bottom-nav-");
+const builtNavClicks = appClicks.filter(
+  (action) => isNav(action) && !UNBUILT_NAV.test(clickedId(action)),
 );
+const unbuiltNavClicks = appClicks.filter((action) => UNBUILT_NAV.test(clickedId(action)));
+
+// Nav clicks are kept out of the general pool: the desktop side nav is on
+// every page and would otherwise pull every run back to / and /menu before
+// an order gets anywhere. Phones only show the nav on / and /menu, so they
+// get a boost there to reach both halves of the app.
+const otherClicks = appClicks.filter((action) => !isChip(action) && !isNav(action));
+const phoneNavClicks = builtNavClicks.when(() => page.current.narrow);
+const desktopNavClicks = builtNavClicks.when(() => !page.current.narrow);
+
+// On the item sheet, pick options and add: a required group keeps
+// #add-line disabled until something is chosen, so without a push most
+// visits leave before an order line is ever made.
+const isSheetControl = (action: ActionTemplate) =>
+  isChip(action) || /^(add-line|add-another)$/.test(clickedId(action));
+const sheetClicks = appClicks
+  .filter(isSheetControl)
+  .when(() => page.current.itemSheet);
 
 // ---------------------------------------------------------------- typing
 
@@ -307,7 +330,10 @@ export const leaveForeignPages = back.when(() => !inApp());
 export const appActions = weighted([
   [80, otherClicks],
   [25, chipClicks],
-  [15, navClicks],
+  [15, phoneNavClicks],
+  [4, desktopNavClicks],
+  [2, unbuiltNavClicks],
+  [40, sheetClicks],
   [25, inputs],
   [25, typeSearch],
   [5, typeNegativePrice],
