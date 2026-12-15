@@ -81,7 +81,7 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
   end
 
   test "stepper counts up from zero and back down to zero", %{view: view} do
-    assert has_element?(view, "#step-bottle-minus[aria-disabled=true]")
+    assert has_element?(view, "#step-bottle-minus[disabled]")
 
     view |> element("#step-bottle-plus") |> render_click()
     assert has_element?(view, "#step-bottle-value", "1")
@@ -90,28 +90,28 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
     view |> element("#step-bottle-minus") |> render_click()
     assert has_element?(view, "#step-bottle-value", "0")
     refute has_element?(view, "#step-bottle[data-active]")
-    assert has_element?(view, "#step-bottle-minus[aria-disabled=true]")
+    assert has_element?(view, "#step-bottle-minus[disabled]")
   end
 
   test "stepper with min=1 stops at 1", %{view: view} do
     assert has_element?(view, "#step-bowls[data-active]")
-    assert has_element?(view, "#step-bowls-minus[aria-disabled=true]")
+    assert has_element?(view, "#step-bowls-minus[disabled]")
 
     view |> element("#step-bowls-plus") |> render_click()
     assert has_element?(view, "#step-bowls-value", "2")
-    assert has_element?(view, "#step-bowls-minus[aria-disabled=false]")
+    assert has_element?(view, "#step-bowls-minus:not([disabled])")
 
     view |> element("#step-bowls-minus") |> render_click()
     assert has_element?(view, "#step-bowls-value", "1")
-    assert has_element?(view, "#step-bowls-minus[aria-disabled=true]")
+    assert has_element?(view, "#step-bowls-minus[disabled]")
   end
 
   test "stepper at max cannot go higher but can go down", %{view: view} do
-    assert has_element?(view, "#step-eggs-plus[aria-disabled=true]")
+    assert has_element?(view, "#step-eggs-plus[disabled]")
 
     view |> element("#step-eggs-minus") |> render_click()
     assert has_element?(view, "#step-eggs-value", "2")
-    assert has_element?(view, "#step-eggs-plus[aria-disabled=false]")
+    assert has_element?(view, "#step-eggs-plus:not([disabled])")
   end
 
   test "tally button label example shows real quotes, not &quot;", %{view: view} do

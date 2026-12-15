@@ -54,7 +54,6 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
        "thai-tea-glass" => 2,
        "eggs" => 3,
        "bowls" => 1,
-       "summary" => 1,
        "tally-zero" => 0,
        "tally-count" => 2,
        "tally-label" => 0
@@ -724,14 +723,14 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
           id="spec-stepper"
           title="Stepper"
           code="<UI.stepper value min=0>"
-          note="ค่า 0 = ปุ่ม − จาง · มากกว่า 0 = active · size sm ใช้ในหน้าสรุป"
+          note="ค่า 0 = ปุ่ม − disabled · มากกว่า 0 = active · ถึง min/max ปุ่มนั้น disabled"
         >
           <div id="stepper-variants" class="flex flex-col gap-3">
             <.variant_row
               id="variant-step-empty"
               name="Empty"
               code="value={0}"
-              usage="ยังไม่สั่ง · ปุ่ม − จาง (aria-disabled) กดไม่ได้"
+              usage="ยังไม่สั่ง · ปุ่ม − disabled กดไม่ได้"
             >
               <UI.stepper
                 id="step-bottle"
@@ -783,20 +782,6 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
                 max={3}
                 on_change="step"
                 params={%{key: "eggs"}}
-              />
-            </.variant_row>
-            <.variant_row
-              id="variant-step-sm"
-              name="Small"
-              code="size={:sm}"
-              usage="ใช้ในหน้าสรุปออเดอร์ · 36px"
-            >
-              <UI.stepper
-                id="step-summary"
-                size={:sm}
-                value={@counts["summary"]}
-                on_change="step"
-                params={%{key: "summary"}}
               />
             </.variant_row>
           </div>

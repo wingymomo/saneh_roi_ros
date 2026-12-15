@@ -1063,7 +1063,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
       assign(assigns, :values, Map.new(assigns.params, fn {k, v} -> {"phx-value-#{k}", v} end))
 
     ~H"""
-    <div id={@id} role="group" aria-label={@label} class="flex flex-none items-center gap-1">
+    <div id={@id} role="group" aria-label={@label} class="flex flex-none items-center gap-3">
       <button
         id={"#{@id}-minus"}
         type="button"
@@ -1072,8 +1072,10 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
         phx-click={if(@value > 0, do: @on_change)}
         phx-value-delta="-1"
         class={[
-          "rounded-sm",
-          if(@size == :lg, do: "size-12 text-[24px]", else: "size-11 text-[22px]"),
+          if(@size == :lg,
+            do: "size-12 rounded-md text-[24px]",
+            else: "size-11 rounded-sm text-[22px]"
+          ),
           if(@value > 0,
             do: "cursor-pointer bg-primary-tint text-primary",
             else: "cursor-default bg-transparent text-disabled"
@@ -1099,8 +1101,11 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
         phx-click={@on_change}
         phx-value-delta="1"
         class={[
-          "cursor-pointer rounded-sm bg-primary text-on-primary",
-          if(@size == :lg, do: "size-12 text-[24px]", else: "size-11 text-[22px]")
+          "cursor-pointer bg-primary text-on-primary",
+          if(@size == :lg,
+            do: "size-12 rounded-md text-[24px]",
+            else: "size-11 rounded-sm text-[22px]"
+          )
         ]}
         {@values}
       >

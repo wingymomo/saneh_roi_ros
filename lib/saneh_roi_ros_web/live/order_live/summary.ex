@@ -315,7 +315,6 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
         <b class="text-[17px]">{OrderItem.total(@line)}</b>
         <UI.stepper
           id={"#{@id}-qty"}
-          size={:sm}
           value={@line.quantity}
           on_change="step"
           params={%{id: @line.id}}

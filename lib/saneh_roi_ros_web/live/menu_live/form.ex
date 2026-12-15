@@ -351,31 +351,33 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
                 name={@group_form[:max_select].name}
                 value={@group_form[:max_select].value}
               />
-              <button
-                id="group-max-minus"
-                type="button"
-                name="group[max_select_step]"
-                value="-1"
-                phx-click={JS.dispatch("change")}
-                aria-label="ลดจำนวน"
-                class="size-11 flex-none cursor-pointer rounded-sm bg-primary-tint text-[22px] text-primary"
-              >
-                −
-              </button>
-              <span id="group-max-value" class="min-w-16 text-center text-[15px] font-bold">
-                {max_select_label(@group_form[:max_select].value)}
-              </span>
-              <button
-                id="group-max-plus"
-                type="button"
-                name="group[max_select_step]"
-                value="1"
-                phx-click={JS.dispatch("change")}
-                aria-label="เพิ่มจำนวน"
-                class="size-11 flex-none cursor-pointer rounded-sm bg-primary text-[22px] text-on-primary"
-              >
-                +
-              </button>
+              <div class="flex flex-none items-center rounded-md border-[1.5px] border-border bg-surface">
+                <button
+                  id="group-max-minus"
+                  type="button"
+                  name="group[max_select_step]"
+                  value="-1"
+                  phx-click={JS.dispatch("change")}
+                  aria-label="ลดจำนวน"
+                  class="size-11 cursor-pointer rounded-md text-[20px] text-primary active:bg-primary-tint"
+                >
+                  −
+                </button>
+                <span id="group-max-value" class="min-w-[72px] text-center text-[15px] font-semibold">
+                  {max_select_label(@group_form[:max_select].value)}
+                </span>
+                <button
+                  id="group-max-plus"
+                  type="button"
+                  name="group[max_select_step]"
+                  value="1"
+                  phx-click={JS.dispatch("change")}
+                  aria-label="เพิ่มจำนวน"
+                  class="size-11 cursor-pointer rounded-md text-[20px] text-primary active:bg-primary-tint"
+                >
+                  +
+                </button>
+              </div>
             </div>
           </div>
 

@@ -132,13 +132,12 @@ defmodule SanehRoiRosUI.Controls do
   # ---------------------------------------------------------------- stepper
 
   @doc ~S"""
-  Quantity stepper `[−] N [+]`. 124×44, or compact 36px with
-  `size={:sm}` (order summary).
+  Quantity stepper `[−] N [+]`, 124×44 (DrinksInline).
 
   - value 0: muted look
   - value above 0: active look (2px primary border)
-  - value at `min` (default 0): `−` is `aria-disabled` and sends nothing;
-    at `max`, the same for `+`
+  - buttons are primary on the cream surface at every count
+  - value at `min` (default 0): `−` is disabled; at `max`, `+` is
   - reducing to 0 means "remove this item" — handled by the LiveView
 
   Both buttons send `on_change` with `phx-value-delta` (`-1` / `1`) plus any
@@ -150,7 +149,6 @@ defmodule SanehRoiRosUI.Controls do
   attr :value, :integer, required: true
   attr :min, :integer, default: 0
   attr :max, :integer, default: nil
-  attr :size, :atom, values: [:md, :sm], default: :md
   attr :on_change, :any, default: nil, doc: "event name or `%JS{}`"
   attr :params, :map, default: %{}, doc: "extra `phx-value-*` params"
   attr :target, :any, default: nil
@@ -173,31 +171,22 @@ defmodule SanehRoiRosUI.Controls do
       data-active={@active}
       class={[
         "flex flex-none items-center overflow-hidden transition-colors duration-150",
-        if(@size == :sm, do: "h-9 w-auto rounded-sm", else: "h-11 w-[124px] rounded-md"),
-        if(@active,
-          do: "border-2 border-primary bg-surface-white",
-          else: "border-[1.5px] border-border bg-surface"
-        ),
+        "h-11 w-[124px] rounded-md",
+        "bg-surface",
+        if(@active, do: "border-2 border-primary", else: "border-[1.5px] border-border"),
         @class
       ]}
     >
-      <ui-button>
+      <ui-button disabled={@at_min}>
         <button
           id={"#{@id}-minus"}
           type="button"
           aria-label="ลด"
-          aria-disabled={to_string(@at_min)}
-          phx-click={if(!@at_min, do: @on_change)}
+          disabled={@at_min}
+          phx-click={@on_change}
           phx-value-delta="-1"
           phx-target={@target}
-          class={[
-            "h-full border-0 p-0 text-[20px] font-bold",
-            if(@size == :sm, do: "w-9", else: "w-10"),
-            if(@at_min,
-              do: "cursor-default bg-transparent text-disabled-soft",
-              else: "cursor-pointer bg-minus text-brown active:brightness-95"
-            )
-          ]}
+          class={step_button_class()}
           {@values}
         >
           −
@@ -207,31 +196,22 @@ defmodule SanehRoiRosUI.Controls do
         id={"#{@id}-value"}
         aria-live="polite"
         class={[
-          "flex-1 text-center text-[17px]",
-          @size == :sm && "min-w-[18px]",
-          if(@active, do: "font-bold text-primary", else: "font-semibold text-disabled")
+          "flex-1 text-center text-[17px] text-primary",
+          if(@value > 0, do: "font-bold", else: "font-semibold")
         ]}
       >
         {@value}
       </span>
-      <ui-button>
+      <ui-button disabled={@at_max}>
         <button
           id={"#{@id}-plus"}
           type="button"
           aria-label="เพิ่ม"
-          aria-disabled={to_string(@at_max)}
-          phx-click={if(!@at_max, do: @on_change)}
+          disabled={@at_max}
+          phx-click={@on_change}
           phx-value-delta="1"
           phx-target={@target}
-          class={[
-            "h-full cursor-pointer p-0 text-[20px] font-bold active:brightness-95",
-            if(@size == :sm, do: "w-9", else: "w-10"),
-            if(@active,
-              do: "border-0 bg-primary text-on-primary",
-              else: "border-0 border-l-[1.5px] border-l-border bg-surface-white text-primary"
-            ),
-            @at_max && "cursor-default opacity-50"
-          ]}
+          class={step_button_class()}
           {@values}
         >
           +
@@ -239,6 +219,15 @@ defmodule SanehRoiRosUI.Controls do
       </ui-button>
     </div>
     """
+  end
+
+  defp step_button_class do
+    [
+      "flex-none cursor-pointer border-0 bg-transparent p-0 text-primary transition-colors",
+      "hover:bg-primary-tint active:bg-primary-tint",
+      "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-disabled-soft",
+      "h-full w-10 text-[20px] font-bold"
+    ]
   end
 
   # ---------------------------------------------------------------- price grid
