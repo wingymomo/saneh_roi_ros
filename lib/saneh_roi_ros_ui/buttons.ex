@@ -10,7 +10,8 @@ defmodule SanehRoiRosUI.Buttons do
   @variants [:primary, :secondary, :dashed, :danger]
 
   @doc ~S"""
-  Renders a button, or a link when `href`, `navigate` or `patch` is given.
+  Renders ui-sdk's `<ui-button>` around a native button, or a link when
+  `href`, `navigate` or `patch` is given.
 
   The primary label should describe the result and the amount, e.g.
   `ส่งครัว + คิดเงิน · 220`.
@@ -50,7 +51,9 @@ defmodule SanehRoiRosUI.Buttons do
       """
     else
       ~H"""
-      <button type={@type} class={@classes} {@rest}>{render_slot(@inner_block)}</button>
+      <ui-button disabled={@rest[:disabled]}>
+        <button type={@type} class={@classes} {@rest}>{render_slot(@inner_block)}</button>
+      </ui-button>
       """
     end
   end
@@ -69,7 +72,8 @@ defmodule SanehRoiRosUI.Buttons do
   end
 
   defp variant_classes(:primary),
-    do: "border-0 bg-primary font-bold text-on-primary hover:bg-primary-hover active:bg-primary-hover"
+    do:
+      "border-0 bg-primary font-bold text-on-primary hover:bg-primary-hover active:bg-primary-hover"
 
   defp variant_classes(:secondary),
     do: "border-[1.5px] border-border bg-surface text-primary hover:bg-surface-white"

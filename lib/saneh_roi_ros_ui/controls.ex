@@ -11,8 +11,9 @@ defmodule SanehRoiRosUI.Controls do
   # ---------------------------------------------------------------- chip
 
   @doc ~S"""
-  Option chip. 44px tall; selected = primary fill with
-  `aria-pressed="true"`.
+  Option chip — ui-sdk's `<ui-toggle>` around a native button. 44px tall;
+  selected = primary fill with `aria-pressed="true"`. The tap is the
+  button's `phx-click`; the chip shows what the server renders.
 
   Radio vs. toggle behaviour of a group is decided by the LiveView. To send
   the option as the `value` param use the native `value` attribute, not
@@ -31,22 +32,25 @@ defmodule SanehRoiRosUI.Controls do
 
   def chip(assigns) do
     ~H"""
-    <button
-      type="button"
-      aria-pressed={to_string(@selected)}
-      class={[
-        "h-11 cursor-pointer rounded-md border-[1.5px] px-3.5 text-[15px] transition-colors duration-150",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        if(@selected,
-          do: "border-primary bg-primary font-semibold text-on-primary",
-          else: "border-border bg-surface font-normal text-primary hover:bg-surface-white"
-        ),
-        @class
-      ]}
-      {@rest}
-    >
-      {render_slot(@inner_block)}
-    </button>
+    <ui-toggle data-controlled pressed={@selected}>
+      <button
+        type="button"
+        aria-pressed={to_string(@selected)}
+        data-pressed={@selected}
+        class={[
+          "h-11 cursor-pointer rounded-md border-[1.5px] px-3.5 text-[15px] transition-colors duration-150",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          if(@selected,
+            do: "border-primary bg-primary font-semibold text-on-primary",
+            else: "border-border bg-surface font-normal text-primary hover:bg-surface-white"
+          ),
+          @class
+        ]}
+        {@rest}
+      >
+        {render_slot(@inner_block)}
+      </button>
+    </ui-toggle>
     """
   end
 
@@ -66,53 +70,59 @@ defmodule SanehRoiRosUI.Controls do
   @doc ~S"""
   Segmented control, e.g. ถ้วย / โคน or พนักงาน / ผู้จัดการ.
 
-  `options` is a list of `{value, label}` tuples or plain strings. Tapping an
-  option sends `on_select` with the option in the `value` param (the
-  button's native `value` attribute — a `phx-value-value` would be
-  overwritten by the button's empty `.value` in the browser).
+  ui-sdk's `<ui-segmented-control>`, so arrow keys move between options.
+  `options` is a list of `{value, label}` tuples or plain strings. Choosing an
+  option sends `on_select` with the option in the `value` param; the
+  control shows what the server renders.
 
       <UI.segment id="ice-cream-type" options={["ถ้วย", "โคน"]} value={@type} on_select="set_type" />
   """
   attr :id, :string, required: true
   attr :options, :list, required: true
   attr :value, :any, default: nil
-  attr :on_select, :any, default: nil, doc: "event name or `%JS{}`"
+  attr :on_select, :string, default: nil, doc: "event name"
   attr :target, :any, default: nil, doc: "`phx-target` for the event"
   attr :class, :any, default: nil
   attr :rest, :global
 
   def segment(assigns) do
-    assigns = assign(assigns, :options, Enum.map(assigns.options, &normalize_option/1))
+    assigns =
+      assigns
+      |> assign(:options, Enum.map(assigns.options, &normalize_option/1))
+      |> assign(:selected, assigns.value && to_string(assigns.value))
 
     ~H"""
-    <div
+    <ui-segmented-control
       id={@id}
-      role="group"
+      data-controlled
+      value={@selected}
+      phx-hook={@on_select && "UiChange"}
+      data-change="valuechange"
+      data-event={@on_select}
+      phx-target={@target}
       class={[
         "grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-sand p-1",
         @class
       ]}
       {@rest}
     >
-      <button
+      <ui-segmented-control-item
         :for={{value, label} <- @options}
         id={"#{@id}-#{value}"}
-        type="button"
-        aria-pressed={to_string(to_string(value) == to_string(@value))}
-        phx-click={@on_select}
         value={value}
-        phx-target={@target}
+        role="radio"
+        aria-checked={to_string(to_string(value) == @selected)}
+        data-checked={to_string(value) == @selected}
         class={[
-          "h-11 cursor-pointer rounded-sm border-0 text-[17px] transition-colors duration-150",
-          if(to_string(value) == to_string(@value),
-            do: "bg-primary font-bold text-on-primary",
-            else: "bg-transparent text-text-muted hover:text-primary"
-          )
+          "flex h-11 cursor-pointer items-center justify-center rounded-sm text-[17px] text-text-muted",
+          "transition-colors duration-150 outline-none hover:text-primary",
+          "focus-visible:outline-2 focus-visible:outline-primary",
+          "data-checked:bg-primary data-checked:font-bold data-checked:text-on-primary"
         ]}
       >
         {label}
-      </button>
-    </div>
+      </ui-segmented-control-item>
+    </ui-segmented-control>
     """
   end
 
@@ -171,26 +181,28 @@ defmodule SanehRoiRosUI.Controls do
         @class
       ]}
     >
-      <button
-        id={"#{@id}-minus"}
-        type="button"
-        aria-label="ลด"
-        aria-disabled={to_string(@at_min)}
-        phx-click={if(!@at_min, do: @on_change)}
-        phx-value-delta="-1"
-        phx-target={@target}
-        class={[
-          "h-full border-0 p-0 text-[20px] font-bold",
-          if(@size == :sm, do: "w-9", else: "w-10"),
-          if(@at_min,
-            do: "cursor-default bg-transparent text-disabled-soft",
-            else: "cursor-pointer bg-minus text-brown active:brightness-95"
-          )
-        ]}
-        {@values}
-      >
-        −
-      </button>
+      <ui-button>
+        <button
+          id={"#{@id}-minus"}
+          type="button"
+          aria-label="ลด"
+          aria-disabled={to_string(@at_min)}
+          phx-click={if(!@at_min, do: @on_change)}
+          phx-value-delta="-1"
+          phx-target={@target}
+          class={[
+            "h-full border-0 p-0 text-[20px] font-bold",
+            if(@size == :sm, do: "w-9", else: "w-10"),
+            if(@at_min,
+              do: "cursor-default bg-transparent text-disabled-soft",
+              else: "cursor-pointer bg-minus text-brown active:brightness-95"
+            )
+          ]}
+          {@values}
+        >
+          −
+        </button>
+      </ui-button>
       <span
         id={"#{@id}-value"}
         aria-live="polite"
@@ -202,27 +214,29 @@ defmodule SanehRoiRosUI.Controls do
       >
         {@value}
       </span>
-      <button
-        id={"#{@id}-plus"}
-        type="button"
-        aria-label="เพิ่ม"
-        aria-disabled={to_string(@at_max)}
-        phx-click={if(!@at_max, do: @on_change)}
-        phx-value-delta="1"
-        phx-target={@target}
-        class={[
-          "h-full cursor-pointer p-0 text-[20px] font-bold active:brightness-95",
-          if(@size == :sm, do: "w-9", else: "w-10"),
-          if(@active,
-            do: "border-0 bg-primary text-on-primary",
-            else: "border-0 border-l-[1.5px] border-l-border bg-surface-white text-primary"
-          ),
-          @at_max && "cursor-default opacity-50"
-        ]}
-        {@values}
-      >
-        +
-      </button>
+      <ui-button>
+        <button
+          id={"#{@id}-plus"}
+          type="button"
+          aria-label="เพิ่ม"
+          aria-disabled={to_string(@at_max)}
+          phx-click={if(!@at_max, do: @on_change)}
+          phx-value-delta="1"
+          phx-target={@target}
+          class={[
+            "h-full cursor-pointer p-0 text-[20px] font-bold active:brightness-95",
+            if(@size == :sm, do: "w-9", else: "w-10"),
+            if(@active,
+              do: "border-0 bg-primary text-on-primary",
+              else: "border-0 border-l-[1.5px] border-l-border bg-surface-white text-primary"
+            ),
+            @at_max && "cursor-default opacity-50"
+          ]}
+          {@values}
+        >
+          +
+        </button>
+      </ui-button>
     </div>
     """
   end
@@ -245,25 +259,27 @@ defmodule SanehRoiRosUI.Controls do
 
   def tally_button(assigns) do
     ~H"""
-    <button
-      id={@id}
-      type="button"
-      data-ordered={@count > 0}
-      class={[
-        "relative flex h-12 w-[76px] flex-none cursor-pointer flex-col items-center justify-center",
-        "rounded-md p-0 leading-[1.15] text-primary transition-colors duration-150 active:scale-[0.97]",
-        if(@count > 0,
-          do: "border-2 border-primary bg-surface-white",
-          else: "border-[1.5px] border-border bg-surface hover:bg-surface-white"
-        ),
-        @class
-      ]}
-      {@rest}
-    >
-      <span :if={@label} class="text-[12px] text-text-muted">{@label}</span>
-      <span class="text-[17px] font-bold">{@price}</span>
-      <.count_badge :if={@count > 0} id={@id && "#{@id}-count"} count={@count} />
-    </button>
+    <ui-button>
+      <button
+        id={@id}
+        type="button"
+        data-ordered={@count > 0}
+        class={[
+          "relative flex h-12 w-[76px] flex-none cursor-pointer flex-col items-center justify-center",
+          "rounded-md p-0 leading-[1.15] text-primary transition-colors duration-150 active:scale-[0.97]",
+          if(@count > 0,
+            do: "border-2 border-primary bg-surface-white",
+            else: "border-[1.5px] border-border bg-surface hover:bg-surface-white"
+          ),
+          @class
+        ]}
+        {@rest}
+      >
+        <span :if={@label} class="text-[12px] text-text-muted">{@label}</span>
+        <span class="text-[17px] font-bold">{@price}</span>
+        <.count_badge :if={@count > 0} id={@id && "#{@id}-count"} count={@count} />
+      </button>
+    </ui-button>
     """
   end
 
@@ -349,6 +365,7 @@ defmodule SanehRoiRosUI.Controls do
     ~H"""
     <ui-switch
       id={@id}
+      data-controlled
       checked={@checked}
       data-checked={@checked}
       role="switch"

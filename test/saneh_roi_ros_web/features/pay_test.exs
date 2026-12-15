@@ -1,6 +1,6 @@
 defmodule SanehRoiRosWeb.Features.PayTest do
   @moduledoc """
-  คิดเงิน in a real browser: the segment sends the button's own `value`, the
+  คิดเงิน in a real browser: the segment sends the chosen option as `value`, the
   QR image actually loads, and closing the table frees it on the plan.
   """
   use SanehRoiRosWeb.FeatureCase, async: false
@@ -42,7 +42,7 @@ defmodule SanehRoiRosWeb.Features.PayTest do
     assert_has(session, css("#bill-total", text: "250"))
 
     click_centered(session, "#pay-method-promptpay")
-    assert_has(session, css("#pay-method-promptpay[aria-pressed='true']"))
+    assert_has(session, css("#pay-method-promptpay[aria-checked='true']"))
     assert_has(session, css("#pay-qr[data-amount='250']"))
     assert eventually(fn -> qr_loaded?(session) end)
     take_screenshot(session, name: "pay_transfer_phone")

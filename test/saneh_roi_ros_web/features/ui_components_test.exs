@@ -53,10 +53,10 @@ defmodule SanehRoiRosWeb.Features.UIComponentsTest do
       session = open_gallery(session)
 
       session |> click_centered("#cone-โคน")
-      assert_has(session, css("#cone-โคน[aria-pressed='true']"))
+      assert_has(session, css("#cone-โคน[aria-checked='true']"))
 
       session |> click_centered("#nav-role-owner")
-      assert_has(session, css("#nav-role-owner[aria-pressed='true']"))
+      assert_has(session, css("#nav-role-owner[aria-checked='true']"))
       assert_has(session, css("#nav-menu[href='/menu']"))
     end
   end

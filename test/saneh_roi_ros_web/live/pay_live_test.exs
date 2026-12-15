@@ -91,7 +91,7 @@ defmodule SanehRoiRosWeb.PayLiveTest do
       assert has_element?(view, "#bill-total", "260")
       assert has_element?(view, "#bill-lines", "น้ำใส ×4")
       assert has_element?(view, "#bill-lines", "รอบ 2")
-      assert has_element?(view, "#pay-method-cash[aria-pressed='true']")
+      assert has_element?(view, "#pay-method-cash[aria-checked='true']")
       assert has_element?(view, "#cash-panel")
       refute has_element?(view, "#pay-qr")
       assert has_element?(view, "#pay-close[disabled]")
@@ -187,7 +187,7 @@ defmodule SanehRoiRosWeb.PayLiveTest do
       bill_260(ctx)
       {:ok, view, _html} = live(conn, ~p"/tables/1/pay")
 
-      view |> element("#pay-method-promptpay") |> render_click()
+      ui_change(view, "#pay-method", "promptpay")
 
       qr = Payments.qr_data_uri(26_000)
       assert qr
@@ -209,13 +209,13 @@ defmodule SanehRoiRosWeb.PayLiveTest do
       bill_260(ctx)
       {:ok, view, _html} = live(conn, ~p"/tables/1/pay")
 
-      view |> element("#pay-method-promptpay") |> render_click()
+      ui_change(view, "#pay-method", "promptpay")
 
       assert has_element?(view, "#promptpay-unset", "ยังไม่ได้ตั้งค่าพร้อมเพย์")
       refute has_element?(view, "#pay-qr")
       assert has_element?(view, "#pay-close[disabled]")
 
-      view |> element("#pay-method-cash") |> render_click()
+      ui_change(view, "#pay-method", "cash")
       view |> element("#quick-exact") |> render_click()
       view |> element("#pay-close") |> render_click()
 

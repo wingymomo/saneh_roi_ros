@@ -763,12 +763,15 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
   attr :subtitle, :any, default: nil
   attr :plain, :boolean, default: false, doc: "a plain row instead of a card"
 
-  # Switch-styled checkbox inside the form (no extra events needed).
+  # A ui-switch that belongs to the form: it changes on its own, and the
+  # hidden input it keeps in step (assets/js/ui_sdk.js) is what submits. It's
+  # a text input with `hidden`, not type="hidden", so form/3 in tests can set it.
   defp switch_field(assigns) do
     assigns = assign(assigns, :checked, checked?(assigns.field))
 
     ~H"""
     <label
+      id={"#{@id}-label"}
       for={@id}
       class={[
         "flex cursor-pointer items-center gap-3",
@@ -782,29 +785,31 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
         <span class={if(@plain, do: "text-[15px]", else: "text-[16px] font-bold")}>{@title}</span>
         <small :if={@subtitle} class="text-[13px] text-text-muted">{@subtitle}</small>
       </span>
-      <input type="hidden" name={@field.name} value="false" />
-      <input
-        type="checkbox"
+      <input type="text" hidden id={"#{@id}-input"} name={@field.name} value={to_string(@checked)} />
+      <ui-switch
         id={@id}
-        name={@field.name}
-        value="true"
+        data-input={"#{@id}-input"}
         checked={@checked}
+        data-checked={@checked}
         role="switch"
-        class="peer sr-only"
-      />
-      <span
-        aria-hidden="true"
-        class={[
-          "flex h-[30px] w-[52px] flex-none items-center rounded-full p-[3px] transition-colors duration-200",
-          "peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary",
-          if(@checked, do: "bg-primary", else: "bg-switch-off")
-        ]}
+        aria-checked={to_string(@checked)}
+        class="group flex-none rounded-full outline-none"
       >
         <span class={[
-          "block size-6 rounded-full bg-surface-white shadow-sm transition-transform duration-200",
-          @checked && "translate-x-[22px]"
-        ]} />
-      </span>
+          "flex h-[30px] w-[52px] items-center rounded-full bg-switch-off p-[3px] transition-colors duration-200",
+          "group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary",
+          "group-data-checked:bg-primary"
+        ]}>
+          <ui-switch-thumb
+            data-checked={@checked}
+            class={[
+              "block size-6 rounded-full bg-surface-white shadow-sm transition-transform duration-200",
+              "data-checked:translate-x-[22px]"
+            ]}
+          >
+          </ui-switch-thumb>
+        </span>
+      </ui-switch>
     </label>
     """
   end
@@ -815,34 +820,36 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
 
   # Segment-styled radio group (2 / 2b: "1 อย่าง | หลายอย่าง").
   defp radio_segment(assigns) do
+    assigns = assign(assigns, :value, to_string(assigns.field.value))
+
     ~H"""
-    <div
+    <input type="text" hidden id={"#{@id}-input"} name={@field.name} value={@value} />
+    <ui-radio-group
       id={@id}
-      role="radiogroup"
+      data-input={"#{@id}-input"}
+      value={@value}
       class="grid auto-cols-fr grid-flow-col gap-1 rounded-lg bg-sand p-1"
     >
       <label
         :for={{value, label} <- @options}
+        id={"#{@id}-#{value}-label"}
         class={[
-          "flex h-11 cursor-pointer items-center justify-center rounded-sm text-[15px] transition-colors duration-150",
+          "flex h-11 cursor-pointer items-center justify-center rounded-sm text-[15px] text-text-muted",
+          "transition-colors duration-150 hover:text-primary",
           "has-focus-visible:outline-2 has-focus-visible:outline-primary",
-          if(to_string(@field.value) == value,
-            do: "bg-surface-white font-bold text-primary",
-            else: "text-text-muted hover:text-primary"
-          )
+          "has-[[data-checked]]:bg-surface-white has-[[data-checked]]:font-bold has-[[data-checked]]:text-primary"
         ]}
       >
-        <input
-          type="radio"
+        <ui-radio
           id={"#{@id}-#{value}"}
-          name={@field.name}
           value={value}
-          checked={to_string(@field.value) == value}
+          data-checked={@value == value}
           class="sr-only"
-        />
+        >
+        </ui-radio>
         {label}
       </label>
-    </div>
+    </ui-radio-group>
     """
   end
 
@@ -853,29 +860,34 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
   # Chip-styled radio group (drink group: น้ำชง / น้ำอัดลม / น้ำเปล่า).
   defp radio_chips(assigns) do
     ~H"""
-    <div id={@id} role="radiogroup" class="grid grid-cols-3 gap-2">
+    <input type="text" hidden id={"#{@id}-input"} name={@field.name} value={@field.value} />
+    <ui-radio-group
+      id={@id}
+      data-input={"#{@id}-input"}
+      value={@field.value}
+      class="grid grid-cols-3 gap-2"
+    >
       <label
         :for={{option, index} <- Enum.with_index(@options)}
+        id={"#{@id}-#{index}-label"}
         class={[
-          "flex h-11 cursor-pointer items-center justify-center rounded-md border-[1.5px] text-[15px]",
-          "transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-primary",
-          if(@field.value == option,
-            do: "border-primary bg-primary font-semibold text-on-primary",
-            else: "border-border bg-surface text-primary hover:bg-surface-white"
-          )
+          "flex h-11 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-border",
+          "bg-surface text-[15px] text-primary transition-colors duration-150 hover:bg-surface-white",
+          "has-focus-visible:outline-2 has-focus-visible:outline-primary",
+          "has-[[data-checked]]:border-primary has-[[data-checked]]:bg-primary",
+          "has-[[data-checked]]:font-semibold has-[[data-checked]]:text-on-primary"
         ]}
       >
-        <input
-          type="radio"
+        <ui-radio
           id={"#{@id}-#{index}"}
-          name={@field.name}
           value={option}
-          checked={@field.value == option}
+          data-checked={@field.value == option}
           class="sr-only"
-        />
+        >
+        </ui-radio>
         {option}
       </label>
-    </div>
+    </ui-radio-group>
     """
   end
 
@@ -907,7 +919,10 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
         >
           <small
             :if={v.name != to_string(v.price)}
-            class={["text-[11px]", if(i == @preview.variant, do: "text-on-primary", else: "text-text-muted")]}
+            class={[
+              "text-[11px]",
+              if(i == @preview.variant, do: "text-on-primary", else: "text-text-muted")
+            ]}
           >
             {v.name}
           </small>

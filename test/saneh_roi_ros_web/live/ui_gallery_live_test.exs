@@ -75,9 +75,9 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
   end
 
   test "segment switches value", %{view: view} do
-    view |> element("#cone-โคน") |> render_click()
-    assert has_element?(view, "#cone-โคน[aria-pressed=true]")
-    assert has_element?(view, "#cone-ถ้วย[aria-pressed=false]")
+    ui_change(view, "#cone", "โคน")
+    assert has_element?(view, "#cone-โคน[aria-checked=true]")
+    assert has_element?(view, "#cone-ถ้วย[aria-checked=false]")
   end
 
   test "stepper counts up from zero and back down to zero", %{view: view} do
@@ -180,7 +180,7 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
     assert has_element?(view, "#toast", "ยอดขาย เปิดได้เฉพาะเจ้าของร้าน")
     refute has_element?(view, "#toast-action")
 
-    view |> element("#nav-role-owner") |> render_click()
+    ui_change(view, "#nav-role", "owner")
     assert has_element?(view, "#nav-menu[href='/menu']")
 
     # The owner may open ยอดขาย, but its page is not built yet.

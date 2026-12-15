@@ -36,9 +36,11 @@ defmodule SanehRoiRosUI.ControlsTest do
           on_select: "set"
         )
 
-      assert attr(doc, "#cone-ถ้วย", "aria-pressed") == "false"
-      assert attr(doc, "#cone-โคน", "aria-pressed") == "true"
-      assert attr(doc, "#cone-โคน", "phx-click") == "set"
+      assert attr(doc, "#cone-ถ้วย", "aria-checked") == "false"
+      assert attr(doc, "#cone-โคน", "aria-checked") == "true"
+      assert attr(doc, "#cone-โคน", "data-checked") == ""
+      assert attr(doc, "ui-segmented-control#cone", "value") == "โคน"
+      assert attr(doc, "ui-segmented-control#cone", "data-event") == "set"
       assert attr(doc, "#cone-โคน", "value") == "โคน"
     end
 
@@ -51,7 +53,7 @@ defmodule SanehRoiRosUI.ControlsTest do
         )
 
       assert text(doc, "#role-staff") == "พนักงาน"
-      assert attr(doc, "#role-manager", "aria-pressed") == "true"
+      assert attr(doc, "#role-manager", "aria-checked") == "true"
     end
   end
 

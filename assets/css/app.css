@@ -161,6 +161,10 @@
   --shadow-header: 0 4px 12px rgba(5, 76, 76, 0.08);
 }
 
+/* ui-sdk wrappers around a native button or label lay out as if absent, so
+   the button inside is the flex or grid item. */
+ui-button, ui-toggle { display: contents; }
+
 /* Category tabs, compact mode (set by the .CategoryTabs hook): one swipeable
    row with no scrollbar (no edge fade). */
 .category-tabs[data-compact] {

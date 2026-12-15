@@ -1121,8 +1121,11 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
 
   defp item_path(table, entry), do: ~p"/tables/#{table.number}/menu/#{entry.item.id}"
 
-  defp entry_border(%{count: count}) when count > 0, do: "border-2 border-primary bg-surface-white"
-  defp entry_border(_entry), do: "border-[1.5px] border-border-soft bg-surface hover:bg-surface-white"
+  defp entry_border(%{count: count}) when count > 0,
+    do: "border-2 border-primary bg-surface-white"
+
+  defp entry_border(_entry),
+    do: "border-[1.5px] border-border-soft bg-surface hover:bg-surface-white"
 
   defp short_name(%Item{short_names: nil}), do: nil
   defp short_name(%Item{short_names: names}), do: names |> String.split(", ") |> List.last()
