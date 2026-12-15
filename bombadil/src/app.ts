@@ -84,11 +84,18 @@ const steppers = extract((state) =>
     .map((minus) => {
       const base = minus.id.slice(0, -"-minus".length);
       const value = state.document.getElementById(`${base}-value`);
+      // ui-sdk steppers disable − natively (and on their <ui-button>
+      // wrapper); a disabled <button> fires no phx-click.
+      const wrapper = minus.parentElement?.tagName === "UI-BUTTON" ? minus.parentElement : null;
+      const disabled =
+        (minus as HTMLButtonElement).disabled ||
+        minus.getAttribute("aria-disabled") === "true";
       return {
         id: base,
         value: value ? int(text(value)) : null,
-        minusDisabled: minus.getAttribute("aria-disabled") === "true",
-        minusClickable: minus.hasAttribute("phx-click"),
+        minusDisabled: disabled,
+        wrapperAgrees: wrapper === null || wrapper.hasAttribute("disabled") === disabled,
+        minusClickable: !disabled && minus.hasAttribute("phx-click"),
       };
     }),
 );
@@ -103,6 +110,7 @@ export const stepperMinusDisabledAtMinimum = always(() =>
   steppers.current.every(
     (s) =>
       s.minusDisabled === (s.value === 0) &&
-      s.minusClickable === !s.minusDisabled,
+      s.minusClickable === !s.minusDisabled &&
+      s.wrapperAgrees,
   ),
 );
