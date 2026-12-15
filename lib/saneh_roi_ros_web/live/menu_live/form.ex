@@ -736,24 +736,37 @@ defmodule SanehRoiRosWeb.MenuLive.Form do
     assigns = assign(assigns, :errors, errors)
 
     ~H"""
-    <div class={["flex min-w-0 flex-col gap-1", @class]}>
-      <input
-        type={@type}
-        id={@field.id}
-        name={@field.name}
-        value={@value || Phoenix.HTML.Form.normalize_value(@type, @field.value)}
-        aria-invalid={@errors != [] && "true"}
-        class={[
-          "h-11 w-full min-w-0 rounded-sm border-[1.5px] bg-surface-white px-3 text-[16px] text-primary outline-none",
-          "transition-colors duration-150 placeholder:font-normal placeholder:text-icon-muted",
-          "focus:border-2 focus:border-primary focus:px-[11.5px]",
-          if(@errors == [], do: "border-border-soft", else: "border-danger"),
-          @input_class
-        ]}
-        {@rest}
-      />
-      <small :for={msg <- @errors} class="text-[12px] font-semibold text-danger">{msg}</small>
-    </div>
+    <ui-field
+      id={"#{@field.id}-field"}
+      invalid={@errors != [] && "true"}
+      class={["flex min-w-0 flex-col gap-1", @class]}
+    >
+      <ui-input class="contents">
+        <input
+          type={@type}
+          id={@field.id}
+          name={@field.name}
+          value={@value || Phoenix.HTML.Form.normalize_value(@type, @field.value)}
+          aria-invalid={@errors != [] && "true"}
+          class={[
+            "h-11 w-full min-w-0 rounded-sm border-[1.5px] bg-surface-white px-3 text-[16px] text-primary outline-none",
+            "transition-colors duration-150 placeholder:font-normal placeholder:text-icon-muted",
+            "focus:border-2 focus:border-primary focus:px-[11.5px]",
+            if(@errors == [], do: "border-border-soft", else: "border-danger"),
+            @input_class
+          ]}
+          {@rest}
+        />
+      </ui-input>
+      <ui-field-error
+        :if={@errors != []}
+        match="true"
+        id={"#{@field.id}-error"}
+        class="flex flex-col text-[12px] font-semibold text-danger"
+      >
+        <span :for={msg <- @errors}>{msg}</span>
+      </ui-field-error>
+    </ui-field>
     """
   end
 

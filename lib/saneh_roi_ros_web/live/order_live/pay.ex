@@ -198,7 +198,7 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
             options={[{"cash", "เงินสด"}, {"promptpay", "โอน / QR"}]}
             value={@method}
             on_select="method"
-            class="rounded-[14px] [&>button]:h-12 [&>button]:text-[16px]"
+            class="rounded-[14px] *:h-12 *:text-[16px]"
           />
 
           <section :if={@method == :cash} id="cash-panel" class="flex flex-col gap-2">

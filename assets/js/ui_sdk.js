@@ -1,21 +1,29 @@
 import "@ui-sdk/web/button"
+import "@ui-sdk/web/field"
+import "@ui-sdk/web/input"
 import "@ui-sdk/web/radio"
 import "@ui-sdk/web/segmented-control"
+import "@ui-sdk/web/select"
 import "@ui-sdk/web/switch"
+import "@ui-sdk/web/textarea"
 import "@ui-sdk/web/toggle"
 
-// ui-sdk writes data-*, aria-*, role and tabindex onto its elements in the
-// browser. The server never renders most of them, so LiveView's patch would
-// strip them; keep any the new markup doesn't set. The element re-derives
-// them when its controlling attribute (checked, value…) changes. A <label>
-// around a control needs a server-rendered id: ui-sdk would otherwise give it
-// one that the patch removes.
-const KEPT = /^(data-|aria-|role$|tabindex$)/
+// ui-sdk writes data-*, aria-*, role, tabindex and, on popups, hidden,
+// popover and style onto its elements in the browser, and LiveView's patch
+// would strip them. Keep an attribute the new markup lacks only if the server
+// has never rendered it on that element: one the server drops (aria-invalid
+// once an error clears) must go. A <label> around a control needs a
+// server-rendered id: ui-sdk would otherwise give it one the patch removes.
+const KEPT = /^(data-|aria-|role$|tabindex$|type$|hidden$|popover$|style$|inert$)/
+const rendered = new WeakMap()
 
 export function keepUiAttributes(from, to) {
   if (from.nodeType !== Node.ELEMENT_NODE || !from.hasAttribute("data-slot")) return
+  const names = rendered.get(from) ?? new Set()
+  for (const name of to.getAttributeNames()) names.add(name)
+  rendered.set(from, names)
   for (const {name, value} of from.attributes) {
-    if (KEPT.test(name) && !to.hasAttribute(name)) to.setAttribute(name, value)
+    if (KEPT.test(name) && !names.has(name)) to.setAttribute(name, value)
   }
 }
 

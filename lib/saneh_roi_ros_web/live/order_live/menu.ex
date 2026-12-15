@@ -507,21 +507,23 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
               name="hero-magnifying-glass"
               class="pointer-events-none absolute top-1/2 left-3 size-[18px] -translate-y-1/2 text-text-muted"
             />
-            <input
-              type="search"
-              id="order-search-q"
-              name={@search_form[:q].name}
-              value={@search_form[:q].value}
-              placeholder="ค้นหา หรือพิมพ์ย่อ เช่น ตก, ตย, ขาหมู"
-              aria-label="ค้นหาเมนู"
-              autocomplete="off"
-              phx-debounce="200"
-              class={[
-                "h-11 w-full rounded-md border-[1.5px] border-border bg-surface pr-3.5 pl-10 text-[16px] text-primary",
-                "outline-none transition-colors duration-150 placeholder:text-[15px] placeholder:text-icon-muted",
-                "focus:border-2 focus:border-primary focus:bg-surface-white"
-              ]}
-            />
+            <ui-input class="contents">
+              <input
+                type="search"
+                id="order-search-q"
+                name={@search_form[:q].name}
+                value={@search_form[:q].value}
+                placeholder="ค้นหา หรือพิมพ์ย่อ เช่น ตก, ตย, ขาหมู"
+                aria-label="ค้นหาเมนู"
+                autocomplete="off"
+                phx-debounce="200"
+                class={[
+                  "h-11 w-full rounded-md border-[1.5px] border-border bg-surface pr-3.5 pl-10 text-[16px] text-primary",
+                  "outline-none transition-colors duration-150 placeholder:text-[15px] placeholder:text-icon-muted",
+                  "focus:border-2 focus:border-primary focus:bg-surface-white"
+                ]}
+              />
+            </ui-input>
           </.form>
           <.category_tabs
             id="order-tabs"
@@ -651,17 +653,21 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
             phx-submit="add_line"
             class="flex flex-col gap-2"
           >
-            <label for={@line_form[:note].id} class="flex items-baseline gap-2">
-              <span class="text-[15px] font-bold">หมายเหตุ</span>
-              <span class="text-[13px] text-text-muted">ไม่บังคับ · ครัวเห็นด้วย</span>
-            </label>
-            <textarea
-              id={@line_form[:note].id}
-              name={@line_form[:note].name}
-              rows="2"
-              placeholder="เช่น แยกน้ำ เส้นนุ่มๆ"
-              class="min-h-16 w-full resize-y rounded-md border-[1.5px] border-border bg-surface px-3.5 py-2.5 text-[16px] text-primary outline-none placeholder:text-[15px] placeholder:text-icon-muted focus:border-2 focus:border-primary focus:bg-surface-white"
-            >{Phoenix.HTML.Form.normalize_value("textarea", @line_form[:note].value)}</textarea>
+            <ui-field id="line-note-field" class="flex flex-col gap-2">
+              <ui-field-label id="line-note-label" class="flex items-baseline gap-2">
+                <span class="text-[15px] font-bold">หมายเหตุ</span>
+                <span class="text-[13px] text-text-muted">ไม่บังคับ · ครัวเห็นด้วย</span>
+              </ui-field-label>
+              <ui-textarea class="contents">
+                <textarea
+                  id={@line_form[:note].id}
+                  name={@line_form[:note].name}
+                  rows="2"
+                  placeholder="เช่น แยกน้ำ เส้นนุ่มๆ"
+                  class="min-h-16 w-full resize-y rounded-md border-[1.5px] border-border bg-surface px-3.5 py-2.5 text-[16px] text-primary outline-none placeholder:text-[15px] placeholder:text-icon-muted focus:border-2 focus:border-primary focus:bg-surface-white"
+                >{Phoenix.HTML.Form.normalize_value("textarea", @line_form[:note].value)}</textarea>
+              </ui-textarea>
+            </ui-field>
           </.form>
 
           <div
