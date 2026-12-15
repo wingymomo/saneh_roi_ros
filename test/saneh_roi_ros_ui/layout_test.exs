@@ -92,7 +92,7 @@ defmodule SanehRoiRosUI.LayoutTest do
       assert has?(doc, "div#r")
       refute has?(doc, "button#r")
       refute has?(doc, "button button")
-      assert has?(doc, "div#r button#sw")
+      assert has?(doc, "div#r ui-switch#sw")
       assert attr(doc, "#r", "data-soldout") == ""
       assert "bg-soldout" in classes(doc, "#r")
       assert text(doc, "#r b") =~ "หมดวันนี้"

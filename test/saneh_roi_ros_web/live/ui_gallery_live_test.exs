@@ -163,13 +163,13 @@ defmodule SanehRoiRosWeb.UIGalleryLiveTest do
 
   test "switches toggle aria-checked", %{view: view} do
     assert has_element?(view, "#switch-bag[aria-checked=false]")
-    view |> element("#switch-bag") |> render_click()
+    ui_change(view, "#switch-bag")
     assert has_element?(view, "#switch-bag[aria-checked=true]")
   end
 
   test "sold-out row reopens with its switch", %{view: view} do
     assert has_element?(view, "#row-soldout[data-soldout]")
-    view |> element("#switch-soldout") |> render_click()
+    ui_change(view, "#switch-soldout")
     refute has_element?(view, "#row-soldout[data-soldout]")
   end
 

@@ -4,6 +4,7 @@
 /* Brand font (IBM Plex Sans Thai) — must stay before every other rule */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap");
 
+@import "@ui-sdk/core/layer.css";
 @import "tailwindcss" source(none);
 @import "phoenix-colocated/saneh_roi_ros/colocated.css";
 @source "../css";

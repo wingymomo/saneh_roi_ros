@@ -259,7 +259,7 @@ defmodule SanehRoiRosWeb.OrderLiveTest do
 
       view |> element("#option-#{ctx.noodle.id}-#{noodle.id}") |> render_click()
       view |> form("#line-form", line: %{note: "แยกน้ำ"}) |> render_change()
-      view |> element("#line-takeaway") |> render_click()
+      ui_change(view, "#line-takeaway")
       view |> element("#add-line") |> render_click()
 
       assert [%{note: "แยกน้ำ", takeaway: true}] =

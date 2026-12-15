@@ -161,9 +161,10 @@ defmodule SanehRoiRosUI.ControlsTest do
 
       assert attr(on, "#sw", "role") == "switch"
       assert attr(on, "#sw", "aria-checked") == "true"
-      assert "bg-primary" in classes(on, "#sw")
+      assert attr(on, "#sw", "data-checked") == ""
+      assert attr(on, "ui-switch#sw > span > ui-switch-thumb", "data-checked") == ""
       assert attr(off, "#sw", "aria-checked") == "false"
-      assert "bg-switch-off" in classes(off, "#sw")
+      assert attr(off, "#sw", "data-checked") == nil
     end
 
     test "touch switch wraps the track in a 64×44 tap target" do
@@ -173,11 +174,11 @@ defmodule SanehRoiRosUI.ControlsTest do
       assert attr(on, "#sw", "role") == "switch"
       assert attr(on, "#sw", "aria-checked") == "true"
       assert ["h-11", "w-16"] -- classes(on, "#sw") == []
-      assert "bg-primary" in classes(on, "#sw > span")
-      assert "bg-switch-off" in classes(off, "#sw > span")
+      assert "group-data-checked:bg-primary" in classes(on, "#sw > span")
+      assert attr(off, "#sw", "data-checked") == nil
     end
 
-    test "switch_row labels the switch and forwards phx-click to it" do
+    test "switch_row labels the switch and sends on_change from it" do
       assigns = %{}
 
       doc =
@@ -186,12 +187,13 @@ defmodule SanehRoiRosUI.ControlsTest do
           id="bag"
           title="ใส่ถุงกลับบ้าน"
           subtitle="ชามนี้"
-          phx-click="toggle"
+          on_change="toggle"
         />
         """)
 
-      assert attr(doc, "button#bag", "phx-click") == "toggle"
-      assert attr(doc, "button#bag", "aria-labelledby") == "bag-label"
+      assert attr(doc, "ui-switch#bag", "data-event") == "toggle"
+      assert attr(doc, "ui-switch#bag", "phx-hook") == "UiChange"
+      assert attr(doc, "ui-switch#bag", "aria-labelledby") == "bag-label"
       assert text(doc, "#bag-label") == "ใส่ถุงกลับบ้าน"
       assert text(doc, "small") == "ชามนี้"
     end

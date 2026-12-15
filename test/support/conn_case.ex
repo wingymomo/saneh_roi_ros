@@ -28,6 +28,7 @@ defmodule SanehRoiRosWeb.ConnCase do
       import Plug.Conn
       import Phoenix.ConnTest
       import SanehRoiRosWeb.ConnCase
+      import SanehRoiRosWeb.UiSdkHelpers
     end
   end
 

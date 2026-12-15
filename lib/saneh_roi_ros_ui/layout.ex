@@ -124,7 +124,7 @@ defmodule SanehRoiRosUI.Layout do
 
       <UI.list_row title="เย็นตาโฟต้มยำ" soldout>
         <:badge><UI.tag variant={:accent}>หมดวันนี้</UI.tag></:badge>
-        <:trailing><UI.switch checked={false} phx-click="toggle" /></:trailing>
+        <:trailing><UI.switch id="sw" checked={false} on_change="toggle" /></:trailing>
       </UI.list_row>
   """
   attr :id, :string, default: nil

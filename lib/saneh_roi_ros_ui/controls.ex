@@ -329,81 +329,72 @@ defmodule SanehRoiRosUI.Controls do
   # ---------------------------------------------------------------- switch
 
   @doc ~S"""
-  On/off switch — `role="switch"` with `aria-checked`.
+  On/off switch — ui-sdk's `<ui-switch>`. The server owns the state: a tap
+  sends `on_change` (with any `phx-value-*` and `value`, the requested state)
+  and the switch moves when the LiveView re-renders `checked`.
 
-  The track is 52×30. Set `touch` to wrap it in a transparent 64×44 button so
-  the tap target meets the 44px minimum (e.g. list rows).
+  The track is 52×30. Set `touch` to give it a transparent 64×44 tap target
+  so it meets the 44px minimum (e.g. list rows).
 
-      <UI.switch id="takeaway" checked={@takeaway} phx-click="toggle_takeaway" aria-label="ใส่ถุงกลับบ้าน" />
+      <UI.switch id="takeaway" checked={@takeaway} on_change="toggle_takeaway" aria-label="ใส่ถุงกลับบ้าน" />
   """
-  attr :id, :string, default: nil
+  attr :id, :string, required: true
   attr :checked, :boolean, default: false
+  attr :on_change, :string, default: nil, doc: "event pushed when tapped"
   attr :touch, :boolean, default: false, doc: "64×44 tap target around the track"
   attr :class, :any, default: nil
-  attr :rest, :global, include: ~w(disabled name value)
-
-  def switch(%{touch: true} = assigns) do
-    ~H"""
-    <button
-      id={@id}
-      type="button"
-      role="switch"
-      aria-checked={to_string(@checked)}
-      class={[
-        "group flex h-11 w-16 flex-none cursor-pointer items-center justify-center border-0 bg-transparent p-0",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        @class
-      ]}
-      {@rest}
-    >
-      <span class={[
-        "flex h-[30px] w-[52px] items-center rounded-full p-[3px] transition-colors duration-200",
-        if(@checked, do: "bg-primary", else: "bg-switch-off")
-      ]}>
-        <span class={[
-          "block size-6 rounded-full bg-white shadow-sm transition-transform duration-200",
-          @checked && "translate-x-[22px]"
-        ]} />
-      </span>
-    </button>
-    """
-  end
+  attr :rest, :global, include: ~w(disabled name value phx-target)
 
   def switch(assigns) do
     ~H"""
-    <button
+    <ui-switch
       id={@id}
-      type="button"
+      checked={@checked}
+      data-checked={@checked}
       role="switch"
       aria-checked={to_string(@checked)}
+      phx-hook={@on_change && "UiChange"}
+      data-change="checkedchange"
+      data-event={@on_change}
       class={[
-        "flex h-[30px] w-[52px] flex-none cursor-pointer items-center rounded-full border-0 p-[3px]",
-        "transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
-        if(@checked, do: "bg-primary", else: "bg-switch-off"),
+        "group flex flex-none cursor-pointer items-center outline-none",
+        "data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        if(@touch, do: "h-11 w-16 justify-center", else: "h-[30px] w-[52px] rounded-full"),
+        "focus-visible:[&>span]:outline-2 focus-visible:[&>span]:outline-offset-2 focus-visible:[&>span]:outline-primary",
         @class
       ]}
       {@rest}
     >
       <span class={[
-        "block size-6 rounded-full bg-white shadow-sm transition-transform duration-200",
-        @checked && "translate-x-[22px]"
-      ]} />
-    </button>
+        "flex h-[30px] w-[52px] flex-none items-center rounded-full bg-switch-off p-[3px]",
+        "transition-colors duration-200 group-data-checked:bg-primary"
+      ]}>
+        <ui-switch-thumb
+          data-checked={@checked}
+          class={[
+            "block size-6 rounded-full bg-white shadow-sm transition-transform duration-200",
+            "data-checked:translate-x-[22px]"
+          ]}
+        >
+        </ui-switch-thumb>
+      </span>
+    </ui-switch>
     """
   end
 
   @doc ~S"""
   Card row with a title, optional subtitle and a trailing switch.
-  Extra attributes (e.g. `phx-click`) are forwarded to the switch.
+  `on_change` and extra attributes (e.g. `phx-value-*`) go to the switch.
 
-      <UI.switch_row id="bag" title="ใส่ถุงกลับบ้าน" subtitle="ชามนี้" checked={@bag} phx-click="toggle_bag" />
+      <UI.switch_row id="bag" title="ใส่ถุงกลับบ้าน" subtitle="ชามนี้" checked={@bag} on_change="toggle_bag" />
   """
   attr :id, :string, required: true
   attr :title, :string, required: true
   attr :subtitle, :string, default: nil
   attr :checked, :boolean, default: false
+  attr :on_change, :string, default: nil
   attr :class, :any, default: nil
-  attr :rest, :global, include: ~w(disabled name value)
+  attr :rest, :global, include: ~w(disabled name value phx-target)
 
   def switch_row(assigns) do
     ~H"""
@@ -415,7 +406,13 @@ defmodule SanehRoiRosUI.Controls do
         <b id={"#{@id}-label"} class="text-[16px]">{@title}</b>
         <small :if={@subtitle} class="text-[13px] text-muted">{@subtitle}</small>
       </div>
-      <.switch id={@id} checked={@checked} aria-labelledby={"#{@id}-label"} {@rest} />
+      <.switch
+        id={@id}
+        checked={@checked}
+        on_change={@on_change}
+        aria-labelledby={"#{@id}-label"}
+        {@rest}
+      />
     </div>
     """
   end

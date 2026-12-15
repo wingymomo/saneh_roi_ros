@@ -289,7 +289,7 @@ defmodule SanehRoiRosWeb.MenuLive.Index do
         touch
         checked={!@sold_out}
         aria-label={"#{@item.name} เปิดขาย"}
-        phx-click="toggle_sold_out"
+        on_change="toggle_sold_out"
         phx-value-id={@item.id}
       />
     </div>

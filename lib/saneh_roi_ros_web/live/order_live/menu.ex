@@ -680,7 +680,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
               touch
               checked={@takeaway}
               aria-label="ใส่ถุงกลับบ้าน"
-              phx-click="toggle_takeaway"
+              on_change="toggle_takeaway"
             />
           </div>
         </div>

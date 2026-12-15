@@ -883,7 +883,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               title="ใส่ถุงกลับบ้าน"
               subtitle="ชามนี้"
               checked={@switches["bag"]}
-              phx-click="toggle"
+              on_change="toggle"
               phx-value-switch="bag"
             />
             <UI.switch_row
@@ -891,7 +891,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
               title="พิมพ์ลงใบครัว"
               subtitle="ปิดได้ถ้าหยิบหน้าร้านเอง"
               checked={@switches["kitchen"]}
-              phx-click="toggle"
+              on_change="toggle"
               phx-value-switch="kitchen"
             />
             <div class="flex items-center gap-1.5 rounded-lg border-[1.5px] border-line-soft bg-surface py-1 pr-1.5 pl-3.5">
@@ -901,7 +901,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
                 touch
                 checked={@switches["touch"]}
                 aria-label="touch switch"
-                phx-click="toggle"
+                on_change="toggle"
                 phx-value-switch="touch"
               />
             </div>
@@ -1075,7 +1075,7 @@ defmodule SanehRoiRosWeb.UIGalleryLive do
                       id="switch-soldout"
                       checked={@switches["soldout"]}
                       aria-label="เปิดขาย"
-                      phx-click="toggle"
+                      on_change="toggle"
                       phx-value-switch="soldout"
                     />
                   </:trailing>
