@@ -264,8 +264,7 @@ defmodule SanehRoiRosWeb.OrderLive.Pay do
           <UI.hint :if={@method == :promptpay && !@qr} id="promptpay-unset">
             <b class="block text-[15px] text-primary">ยังไม่ได้ตั้งค่าพร้อมเพย์</b>
             ร้านยังไม่ได้ใส่เบอร์หรือ QR พร้อมเพย์ จึงสร้าง QR รับโอนไม่ได้
-            ให้เจ้าของร้านตั้งค่า <code>PROMPTPAY</code>
-            ก่อน · ระหว่างนี้รับเงินสดได้ตามปกติ
+            ให้เจ้าของร้านตั้งค่า <code>PROMPTPAY</code> ก่อน · ระหว่างนี้รับเงินสดได้ตามปกติ
           </UI.hint>
         </div>
 
