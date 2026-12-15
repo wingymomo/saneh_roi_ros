@@ -388,8 +388,12 @@ defmodule SanehRoiRosUI.Layout do
           this.region.toaster = this.toaster
           this.region.renderToast = (_item, el) => {
             el.dataset.toastId = this.el.id
+            // Only the newest toast's action carries the id: a toast that is
+            // still animating out gives it up, so ids stay unique.
+            const actionId = `${this.el.id}-shown-action`
+            document.querySelectorAll(`[id="${actionId}"]`).forEach(b => b.removeAttribute("id"))
             const action = el.querySelector("ui-toast-action button")
-            if (action) action.id = `${this.el.id}-shown-action`
+            if (action) action.id = actionId
           }
           this.show()
         },

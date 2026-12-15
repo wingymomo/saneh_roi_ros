@@ -152,6 +152,31 @@ defmodule SanehRoiRosWeb.Features.UIComponentsTest do
       assert_has(session, css("#soda-coke-glass_bottle-count", count: 0))
     end
 
+    # Found by Bombadil: the leaving toast kept its action's id while the new
+    # one took the same id, so LiveView logged "Multiple IDs detected".
+    feature "only the newest toast's action carries the id", %{session: session} do
+      session = open_gallery(session, "?toast_ms=0")
+
+      session |> click_centered("#soda-coke-can")
+      assert_has(session, css("#toast-shown-action"))
+
+      # record the most ids seen at once while the second toast replaces the first
+      eval_js(session, """
+      window.maxActionIds = 0
+      const count = () => document.querySelectorAll('[id="toast-shown-action"]').length
+      new MutationObserver(() => { window.maxActionIds = Math.max(window.maxActionIds, count()) })
+        .observe(document.body, {subtree: true, childList: true, attributes: true, attributeFilter: ["id"]})
+      """)
+
+      session |> click_centered("#soda-coke-can")
+      assert_has(session, css("[data-toast-id='toast']", text: "รวม 4", count: 1))
+
+      assert eval_js(session, "return window.maxActionIds") == 1
+
+      session |> click_centered("#toast-shown-action")
+      assert_has(session, css("#soda-coke-can-count", text: "3"))
+    end
+
     feature "denied bottom-nav item shows the no-permission toast", %{session: session} do
       session = open_gallery(session, "?toast_ms=0")
 
