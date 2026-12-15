@@ -181,6 +181,27 @@ defmodule SanehRoiRos.OrdersTest do
 
       assert Repo.get!(OrderItem, line.id).quantity == 1
     end
+
+    # The edit sheet holds the line it opened; another device may send it meanwhile.
+    test "a line sent while it was being edited keeps what the kitchen got", ctx do
+      {:ok, line} = Orders.add_line(ctx.table, ctx.item, ctx.regular.id, picks(ctx))
+      {:ok, _} = Orders.send_to_kitchen(ctx.table, @today)
+
+      assert {:error, :not_draft} =
+               Orders.update_line(line, ctx.item, ctx.special.id, picks(ctx), note: "แยกน้ำ")
+
+      assert %{variant_name: "ธรรมดา", note: nil} = Repo.get!(OrderItem, line.id)
+    end
+
+    test "a line removed while it was being edited is not saved", ctx do
+      {:ok, line} = Orders.add_line(ctx.table, ctx.item, ctx.regular.id, picks(ctx))
+      Orders.change_quantity(ctx.table, line.id, -1)
+
+      assert {:error, :not_draft} =
+               Orders.update_line(line, ctx.item, ctx.special.id, picks(ctx))
+
+      refute Repo.get(OrderItem, line.id)
+    end
   end
 
   describe "paying" do

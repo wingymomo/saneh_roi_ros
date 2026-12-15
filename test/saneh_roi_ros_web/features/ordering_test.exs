@@ -10,6 +10,8 @@ defmodule SanehRoiRosWeb.Features.OrderingTest do
 
   alias SanehRoiRos.Menu
   alias SanehRoiRos.Orders
+  alias SanehRoiRos.Orders.OrderItem
+  alias SanehRoiRos.Repo
 
   setup do
     categories = Menu.list_categories()
@@ -281,5 +283,185 @@ defmodule SanehRoiRosWeb.Features.OrderingTest do
     assert_has(session, css("#tables-1[data-busy]"))
     assert_has(session, css("#tables-1 [data-role='queues']", text: "##{round.queue_no}"))
     assert_has(session, css("#table-status", text: "มีลูกค้า 1 โต๊ะ"))
+  end
+
+  defp add_bowl(ctx) do
+    [variant | _] = ctx.bowl.price_variants
+    small = hd(ctx.noodle.options)
+
+    {:ok, line} =
+      Orders.add_line(ctx.table, ctx.bowl, variant.id, %{ctx.noodle.id => %{small.id => 1}})
+
+    line
+  end
+
+  feature "the summary changes unsent lines down to an empty order, and the back links retrace the way",
+          %{session: session} = ctx do
+    %{table: table, tea: tea} = ctx
+    bowl_line = add_bowl(ctx)
+    [_bottle, glass] = tea.price_variants
+    {:ok, tea_line} = Orders.add_line(table, tea, glass.id, %{})
+
+    session = session |> phone_session() |> visit_live("/tables/1", "order-summary")
+    assert_has(session, css("#order-summary", text: "ยังไม่ได้ส่งครัว"))
+    assert_has(session, css("#send-to-kitchen", text: "ส่งเข้าครัว · รอบ 1"))
+    assert_has(session, css("#summary-footer [data-role='total']", text: "75"))
+
+    # ใส่ถุงกลับบ้าน for the tea only
+    click_centered(session, "#drafts-#{tea_line.id}-takeaway")
+    assert_has(session, css("#drafts-#{tea_line.id}-takeaway[aria-pressed='true']"))
+    assert_has(session, css("#drafts-#{bowl_line.id}-takeaway[aria-pressed='false']"))
+    assert eventually(fn -> Repo.get!(OrderItem, tea_line.id).takeaway end)
+
+    # ลบ removes the whole line at once
+    click_centered(session, "#drafts-#{bowl_line.id}-remove")
+    assert_has(session, css("#drafts-#{bowl_line.id}", count: 0))
+    assert_has(session, css("#summary-footer [data-role='total']", text: "25"))
+
+    # stepping the last line down to 0 empties the order: nothing to send
+    click_centered(session, "#drafts-#{tea_line.id}-qty-minus")
+    assert_has(session, css("#order-empty"))
+    assert_has(session, css("#draft-section", count: 0))
+    assert_has(session, css("#send-to-kitchen", count: 0))
+    assert_has(session, css("#pay-start", count: 0))
+    assert_has(session, css("#order-more-footer"))
+    assert drafts(table) == []
+
+    # nothing sent yet: back goes to the menu, and from there to the table plan
+    click_centered(session, "#order-summary a[aria-label='ย้อนกลับ']")
+    await_live(session, "order-menu")
+    assert_has(session, css("#order-bar", count: 0))
+
+    click_centered(session, "#order-menu a[aria-label='ย้อนกลับ']")
+    await_live(session, "order-tables")
+    assert_has(session, css("#tables-1[href='/tables/1/menu']:not([data-busy])"))
+  end
+
+  feature "search finds an item in any category, and closing its sheet adds nothing",
+          %{session: session} = ctx do
+    %{bowl: bowl, tea: tea, table: table} = ctx
+
+    session = session |> phone_session() |> visit_live("/tables/1/menu", "order-menu")
+    click_centered(session, ctx.tab.("เครื่องดื่ม"))
+    assert_has(session, css("#entries-#{tea.id}"))
+    assert_has(session, css("#entries-#{bowl.id}", count: 0))
+
+    fill_in(session, css("#order-search-q"), with: "น้ำใส")
+    assert_has(session, css("#entries-#{bowl.id}"))
+    assert_has(session, css("#entries-#{tea.id}", count: 0))
+
+    click_centered(session, "#entries-#{bowl.id}")
+    await_live(session, "order-item")
+    click_centered(session, "#close-item")
+
+    await_live(session, "order-menu")
+    assert_has(session, css("#order-bar", count: 0))
+    assert drafts(table) == []
+
+    # a search with no match says so
+    fill_in(session, css("#order-search-q"), with: "ไม่มีเมนูนี้")
+    assert_has(session, css("#order-entries-empty", text: "ไม่พบเมนูที่ค้นหา"))
+  end
+
+  feature "a line sent from another device while it is being edited is left as the kitchen got it",
+          %{session: session} = ctx do
+    %{bowl: bowl, table: table} = ctx
+    [_regular, special] = bowl.price_variants
+    line = add_bowl(ctx)
+
+    session =
+      session |> phone_session() |> visit_live("/tables/1/lines/#{line.id}/edit", "order-item")
+
+    click_centered(session, "#size-#{special.id}")
+    assert_has(session, css("#size-#{special.id}[aria-pressed='true']"))
+
+    {:ok, round} = Orders.send_to_kitchen(table)
+
+    # the sheet gives way to the summary, which says the edit was not saved
+    await_live(session, "order-summary")
+    assert_has(session, css("[data-toast-id='toast']", text: "ไม่ได้บันทึก"))
+    assert_has(session, css("#rounds-#{round.id}"))
+    assert_has(session, css("#draft-section", count: 0))
+
+    assert %{variant_name: "ธรรมดา", round_id: round_id} = Repo.get!(OrderItem, line.id)
+    assert round_id == round.id
+  end
+
+  @sessions 2
+  feature "a summary open on one device follows the send from another",
+          %{sessions: [waiter, other_device]} = ctx do
+    line = add_bowl(ctx)
+
+    waiter = waiter |> phone_session() |> visit_live("/tables/1", "order-summary")
+    assert_has(waiter, css("#drafts-#{line.id}"))
+    assert_has(waiter, css("#send-to-kitchen"))
+
+    other_device = other_device |> phone_session() |> visit_live("/tables/1", "order-summary")
+    click_centered(other_device, "#send-to-kitchen")
+    await_live(other_device, "order-tables")
+
+    %{rounds: [round]} = Orders.get_open_order(ctx.table)
+    assert_has(other_device, css("#sent-banner", text: "##{round.queue_no}"))
+
+    # the waiter's screen drops the send button, so the order cannot go twice
+    assert_has(waiter, css("#rounds-#{round.id}", text: "##{round.queue_no}"))
+    assert_has(waiter, css("#draft-section", count: 0))
+    assert_has(waiter, css("#send-to-kitchen", count: 0))
+    assert_has(waiter, css("a#pay-start"))
+    assert_has(waiter, css("#order-summary", text: "ส่งครัวแล้ว 1 รอบ"))
+  end
+
+  feature "takes an order and sends it to the kitchen at desktop width",
+          %{session: session} = ctx do
+    %{bowl: bowl, noodle: noodle} = ctx
+    [small | _] = noodle.options
+
+    pork =
+      item_fixture(
+        category_id: Enum.find(Menu.list_categories(), &(&1.name == "เพิ่มเติม")).id,
+        name: "หมูเพิ่ม",
+        price_variants: %{"0" => %{"name" => "ธรรมดา", "price" => "15"}}
+      )
+
+    session = session |> set_viewport(desktop()) |> visit_live("/", "order-tables")
+    click_centered(session, "#tables-3")
+    await_live(session, "order-menu")
+
+    click_centered(session, ctx.tab.("ก๋วยเตี๋ยว"))
+    click_centered(session, "#entries-#{bowl.id}")
+    await_live(session, "order-item")
+    click_centered(session, "#option-#{noodle.id}-#{small.id}")
+    click_centered(session, "#add-line")
+    await_live(session, "order-menu")
+    assert_has(session, css("#order-bar-total", text: "50"))
+
+    # a counter row goes up and back down
+    click_centered(session, ctx.tab.("เพิ่มเติม"))
+    counter = "#entries-#{pork.id}-qty"
+    click_centered(session, "#{counter}-plus")
+    assert_has(session, css("#{counter}-value", text: "1"))
+    click_centered(session, "#{counter}-plus")
+    assert_has(session, css("#{counter}-value", text: "2"))
+    click_centered(session, "#{counter}-minus")
+    assert_has(session, css("#{counter}-value", text: "1"))
+    assert_has(session, css("#order-bar-total", text: "65"))
+
+    click_centered(session, "#order-bar-cta")
+    await_live(session, "order-summary")
+    click_centered(session, "#send-to-kitchen")
+    await_live(session, "order-tables")
+
+    table3 = Orders.get_table_by_number!(3)
+    %{rounds: [round], items: items} = Orders.get_open_order(table3)
+    assert Enum.all?(items, &(&1.round_id == round.id))
+    assert Orders.total(items) == 65
+    assert_has(session, css("#sent-banner", text: "##{round.queue_no}"))
+
+    assert_has(
+      session,
+      css("#tables-3[data-fresh] [data-role='queues']", text: "##{round.queue_no}")
+    )
+
+    assert drafts(table3) == []
   end
 end

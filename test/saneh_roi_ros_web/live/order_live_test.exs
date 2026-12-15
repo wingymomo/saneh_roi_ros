@@ -281,6 +281,19 @@ defmodule SanehRoiRosWeb.OrderLiveTest do
                ctx.table |> Orders.get_open_order() |> Orders.draft_lines()
     end
 
+    test "saving a line that is gone meanwhile goes back to the summary", %{conn: conn} = ctx do
+      line = add_bowl(ctx)
+      {:ok, view, _html} = live(conn, ~p"/tables/1/lines/#{line.id}/edit")
+
+      # removed without a broadcast, as if the save raced the other device
+      SanehRoiRos.Repo.delete!(line)
+      view |> element("#add-line") |> render_click()
+
+      {path, flash} = assert_redirect(view)
+      assert path == ~p"/tables/1"
+      assert flash["line_gone"]
+    end
+
     test "a line already sent cannot be edited", %{conn: conn} = ctx do
       line = add_bowl(ctx)
       Orders.send_to_kitchen(ctx.table)

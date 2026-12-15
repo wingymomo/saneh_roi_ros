@@ -384,6 +384,7 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
 
     case save_line(socket) do
       {:ok, _line} -> {:noreply, after_save(socket)}
+      {:error, :not_draft} -> {:noreply, line_gone(socket)}
       error -> {:noreply, toast_error(socket, error, socket.assigns.item)}
     end
   end
@@ -441,6 +442,13 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
     push_navigate(socket, to: ~p"/tables/#{socket.assigns.table.number}")
   end
 
+  # The line being edited was sent or removed on another device.
+  defp line_gone(socket) do
+    socket
+    |> put_flash(:line_gone, "true")
+    |> push_navigate(to: ~p"/tables/#{socket.assigns.table.number}")
+  end
+
   defp put_picked(socket, group, picked) do
     assign(socket, :picks, Map.put(socket.assigns.picks, group.id, picked))
   end
@@ -467,6 +475,19 @@ defmodule SanehRoiRosWeb.OrderLive.Menu do
   @impl true
   def handle_info(:orders_changed, %{assigns: %{live_action: :menu}} = socket) do
     {:noreply, refresh_menu(socket)}
+  end
+
+  def handle_info(
+        :orders_changed,
+        %{assigns: %{live_action: :edit_line, line: %{id: line_id}}} = socket
+      ) do
+    socket = load_order(socket)
+
+    if Enum.any?(socket.assigns.drafts, &(&1.id == line_id)) do
+      {:noreply, socket}
+    else
+      {:noreply, line_gone(socket)}
+    end
   end
 
   def handle_info(:orders_changed, socket), do: {:noreply, load_order(socket)}

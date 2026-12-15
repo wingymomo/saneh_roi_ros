@@ -230,13 +230,28 @@ defmodule SanehRoiRos.Orders do
       line.takeaway == attrs.takeaway
   end
 
-  @doc "Replaces the choices of an unsent line, keeping its quantity."
-  def update_line(%OrderItem{} = line, %Item{} = item, variant_id, picks, opts \\ []) do
+  @doc """
+  Replaces the choices of an unsent line, keeping its quantity.
+
+  `line` may be stale: another device can send it to the kitchen or remove it
+  while it is being edited. Then nothing is changed and this returns
+  `{:error, :not_draft}`, so a line the kitchen already got is never rewritten.
+  """
+  def update_line(%OrderItem{id: id}, %Item{} = item, variant_id, picks, opts \\ []) do
     with {:ok, attrs} <- build_line(item, variant_id, picks, opts) do
-      line
-      |> Ecto.Changeset.change(Map.to_list(attrs))
-      |> Repo.update()
-      |> notify()
+      Repo.transaction(fn ->
+        # Locking the row makes a concurrent send wait, or makes this see the send.
+        case Repo.one(
+               from i in OrderItem, where: i.id == ^id and is_nil(i.round_id), lock: "FOR UPDATE"
+             ) do
+          nil -> Repo.rollback(:not_draft)
+          line -> line |> Ecto.Changeset.change(Map.to_list(attrs)) |> Repo.update!()
+        end
+      end)
+      |> case do
+        {:ok, _line} = result -> notify(result)
+        error -> error
+      end
     end
   end
 

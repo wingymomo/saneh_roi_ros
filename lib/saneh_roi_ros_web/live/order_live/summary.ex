@@ -11,6 +11,7 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
 
   @shop_utc_offset 7 * 60 * 60
   @pay_blocked "มีรายการยังไม่ส่งครัว · ส่งครัวหรือลบก่อนคิดเงิน"
+  @line_gone "รายการที่แก้ถูกส่งครัวหรือลบจากอีกเครื่องแล้ว · ไม่ได้บันทึก"
 
   @impl true
   def mount(%{"number" => number}, _session, socket) do
@@ -21,15 +22,18 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
      socket
      |> assign(:page_title, "สรุปออเดอร์ โต๊ะ #{table.number}")
      |> assign(:table, table)
-     |> pay_blocked_toast()
+     |> flash_toast(:pay_blocked, @pay_blocked)
+     |> flash_toast(:line_gone, @line_gone)
      |> load_order()}
   end
 
-  # The pay page sends a table with unsent lines back here.
-  defp pay_blocked_toast(socket) do
+  # Pages that send the staff back here say why with a flash: the pay page
+  # (:pay_blocked, unsent lines) and the edit sheet (:line_gone, the line was
+  # sent or removed on another device meanwhile).
+  defp flash_toast(socket, key, message) do
     # Read once connected, so the flash outlives the first, static render.
-    if connected?(socket) and Phoenix.Flash.get(socket.assigns.flash, :pay_blocked) do
-      socket |> clear_flash(:pay_blocked) |> Toast.put(@pay_blocked)
+    if connected?(socket) and Phoenix.Flash.get(socket.assigns.flash, key) do
+      socket |> clear_flash(key) |> Toast.put(message)
     else
       socket
     end
