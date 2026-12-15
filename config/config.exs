@@ -43,15 +43,16 @@ config :phoenix_live_view,
 # at the `config/runtime.exs`.
 config :saneh_roi_ros, SanehRoiRos.Mailer, adapter: Swoosh.Adapters.Local
 
-# Configure esbuild (the version is required)
-config :esbuild,
-  version: "0.28.2",
-  saneh_roi_ros: [
-    args:
-      ~w(js/app.js --bundle --target=es2022 --outdir=../priv/static/assets/js --external:/fonts/* --external:/images/* --alias:@=.),
-    cd: Path.expand("../assets", __DIR__),
-    env: %{"NODE_PATH" => [Path.expand("../deps", __DIR__), Mix.Project.build_path()]}
-  ]
+# Configure bun build, which bundles assets/js. NODE_PATH lets it resolve
+# phoenix, phoenix_html and phoenix_live_view from deps and the colocated
+# hooks from the build path.
+config :saneh_roi_ros, :bun_build,
+  args:
+    ~w(build js/app.js --target=browser --format=iife --outdir=../priv/static/assets/js --external=/fonts/* --external=/images/*),
+  cd: Path.expand("../assets", __DIR__),
+  env: %{
+    "NODE_PATH" => Enum.join([Path.expand("../deps", __DIR__), Mix.Project.build_path()], ":")
+  }
 
 # Configure tailwind (the version is required)
 config :tailwind,
