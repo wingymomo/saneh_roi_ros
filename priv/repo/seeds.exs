@@ -1,8 +1,15 @@
-# Dev seed data: the menu from the design handoff (docs/design-handoff/HANDOFF.md §5).
+# Dev seed data: the menu from the design handoff (docs/design-handoff/HANDOFF.md §5),
+# checked against the ordering screens on the design canvas (OrderMenu,
+# OrderOptions, OrderRice*, OrderSides*, OrderExtras, DrinksInline,
+# OrderIceCream, OrderSnacks) and the kitchen tickets.
 #
 # NOTE: this comes from the mockups and still has to be confirmed with the
-# shop before it is used for real. Items marked GUESS are not priced in the
-# handoff (prices, short names and print-to-kitchen there are placeholders).
+# shop before it is used for real. Items marked GUESS are not settled by the
+# mockups.
+#
+# What the menu model cannot say yet: ทะเล costs 90 / 130 (a surcharge that
+# depends on the size, here 40 / 70), and ice cream counts scoops per flavour
+# (here a flavour is picked or not).
 #
 # The categories themselves are created by a migration.
 #
@@ -54,23 +61,40 @@ else
   end
 
   # ก๋วยเตี๋ยว
-  noodle = group.("เส้น", [required: true], ~w(เส้นเล็ก เส้นใหญ่ เส้นหมี่ขาว บะหมี่ มาม่า วุ้นเส้น))
+  noodle = group.("เส้น", [required: true], ~w(เส้นเล็ก เส้นใหญ่ เส้นหมี่ขาว บะหมี่ วุ้นเส้น มาม่า))
 
   meat =
-    group.("เนื้อสัตว์", [], ["หมูตุ๋น", "หมูสับ", "หมูหมัก", "หมูแดง", "ไก่ฉีก", {"ทะเล", "40 / 70"}])
+    group.("เนื้อสัตว์", [], [
+      "หมูหมัก",
+      "หมูตุ๋น",
+      "หมูสับ",
+      "หมูแดง",
+      "หมูรวม",
+      "ไก่ฉีก",
+      {"ทะเล", "40 / 70"}
+    ])
 
+  # GUESS: shown once ทะเล is picked; the mockup does not say single or multi.
+  seafood = group.("ทะเลใส่อะไร", [], ~w(ใส่ทุกอย่าง กุ้งล้วน หมึกล้วน หมึก+ลูกชิ้นปลา))
+
+  # "เลือกแทนเนื้อสัตว์"; GUESS: multi.
   noodle_extra =
-    group.("ตัวเลือกอื่น", [multi: true], ["ผักล้วน", "ลูกชิ้นล้วน", {"เพิ่มเส้น+น้ำ", "20"}])
+    group.("ตัวเลือกอื่นๆ", [multi: true], ["ผักล้วน", "ลูกชิ้นล้วน", {"เพิ่มเส้น+น้ำ", "20"}])
 
+  # One option in a multi group is a −/+ stepper: ฟองละ +10.
   egg = group.("ไข่", [multi: true], [{"ไข่", "10"}])
 
   no_add =
-    group.("ไม่ใส่", [multi: true], ~w(ไม่ใส่ผัก ไม่ใส่ผักโรย ไม่ใส่ถั่ว ไม่ใส่ถั่วงอก))
+    group.(
+      "ไม่ใส่",
+      [multi: true],
+      ~w(ไม่ใส่ผัก ไม่ใส่ผักโรย ไม่ใส่ถั่ว ไม่ใส่กระเทียมเจียว ไม่ใส่ลูกชิ้น)
+    )
 
-  noodle_groups = [noodle, meat, noodle_extra, egg, no_add]
+  noodle_groups = [noodle, meat, seafood, noodle_extra, egg, no_add]
 
-  # GUESS: only "ตก, เรือ" appears in the mockups.
-  short = %{"น้ำตก" => "ตก, เรือ", "เย็นตาโฟ" => "เย็น", "เกาเหลา" => "เกา"}
+  # From the tile label (เรือ) and the search hint ("ตก, ตย, ขาหมู").
+  short = %{"น้ำตก" => "ตก, เรือ", "ต้มยำ" => "ตย"}
 
   for name <-
         ~w(น้ำใส น้ำตก น้ำตกต้มยำ ต้มยำ แห้ง แห้งต้มยำ แห้งคลุก เย็นตาโฟ เย็นตาโฟต้มยำ เกาเหลา) do
@@ -81,28 +105,51 @@ else
   end
 
   # ข้าว
-  chicken = group.("ไก่", [required: true], ~w(ไก่ต้ม ไก่ทอด ผสม))
-  skin = group.("หนัง", [], ~w(เอาหนัง ไม่เอาหนัง))
-  sauce = group.("น้ำจิ้ม", [multi: true], ~w(เต้าเจี้ยว ซีอิ๊วดำ น้ำจิ้มไก่ทอด))
-  rice_extra = group.("เพิ่ม", [multi: true], [{"ไข่ต้ม", "10"}, {"ข้าวเพิ่ม", "10"}])
+  chicken = group.("ไก่", [required: true], ~w(ไก่ต้ม ไก่ทอด ไก่ผสม))
+  skin = group.("หนัง", [], ~w(ไม่หนัง หนังน้อย เน้นหนัง))
+  # "ตั้งต้นตามไก่ที่เลือก"
+  dip = group.("น้ำจิ้ม", [], ~w(น้ำจิ้มไก่ต้ม น้ำจิ้มไก่ทอด))
+  gravy = group.("น้ำราด", [], ~w(ไม่ราดน้ำ ราดน้อย แยกน้ำราด))
+  less_rice = group.("อื่นๆ", [multi: true], ~w(ข้าวน้อย))
+  no_veg = group.("ไม่ใส่", [multi: true], ~w(ไม่ใส่ผัก))
+  no_veg_sausage = group.("ไม่ใส่", [multi: true], ~w(ไม่ใส่ผัก ไม่ใส่กุนเชียง))
+  no_yum = group.("ไม่ใส่", [multi: true], ~w(ไม่ใส่ผัก ไม่ใส่ผักโรย ไม่ใส่หอม))
+  # GUESS: required — the mockup says "เลือก 1" without a default.
+  spicy = group.("ความเผ็ด", [required: true], ~w(ไม่เผ็ดเลย เผ็ดน้อย เผ็ดปกติ))
+  kapi = group.("กะปิ", [], ~w(กะปินิดเดียว ไม่ใส่กะปิ))
 
-  item.("ข้าว", "ข้าวมันไก่", [{"ธรรมดา", 50}, {"พิเศษ", 60}],
-    groups: [chicken, skin, sauce, rice_extra],
-    short_names: "มันไก่"
-  )
+  no_kapi =
+    group.(
+      "ไม่ใส่",
+      [multi: true],
+      ~w(ไม่ใส่หอม ไม่ใส่กุนเชียง ไม่ใส่แตงกวา ไม่ใส่ไข่ ไม่ใส่ถั่วฝักยาว ไม่ใส่มะม่วง ไม่ใส่พริก ไม่ใส่หมูหวาน)
+    )
 
-  # GUESS: the handoff prices these per mockup page (0f2–0f8), not reproduced here.
-  for name <- ~w(ข้าวหน้าไก่ ข้าวหมูแดง ข้าวขาหมู ข้าวหมูตุ๋น ข้าวยำไก่แซ่บ ข้าวคลุกกะปิ) do
-    item.("ข้าว", name, [{"ธรรมดา", 50}, {"พิเศษ", 60}], groups: [rice_extra])
+  kapi_extra = group.("อื่นๆ", [multi: true], ~w(แยกน้ำราด))
+
+  rice = [{"ธรรมดา", 50}, {"พิเศษ", 60}]
+  chicken_rice = [chicken, skin, no_veg, dip, less_rice]
+
+  item.("ข้าว", "ข้าวมันไก่", rice, groups: chicken_rice)
+  item.("ข้าว", "ข้าวหน้าไก่", rice, groups: chicken_rice)
+  item.("ข้าว", "ข้าวหมูแดง", rice, groups: [no_veg_sausage, gravy, less_rice])
+  item.("ข้าว", "ข้าวขาหมู", rice, groups: [skin, no_veg, gravy, less_rice])
+  item.("ข้าว", "ข้าวหมูตุ๋น", rice, groups: [no_veg, gravy, less_rice])
+  item.("ข้าว", "ข้าวยำไก่แซ่บ", rice, groups: [no_yum, gravy, spicy])
+  item.("ข้าว", "ข้าวคลุกกะปิ", rice, groups: [kapi, no_kapi, kapi_extra])
+  item.("ข้าว", "ข้าวต้มทรงเครื่อง", [{"ธรรมดา", 50}], [])
+
+  # กับข้าว ("ไม่มีข้าว")
+  item.("กับข้าว", "ขาหมู", [{"เล็ก", 60}, {"ใหญ่", 120}], groups: [skin, no_veg, gravy])
+
+  # GUESS: no options screen for these in the mockups.
+  for name <- ~w(ไก่ต้ม ไก่ทอด ไก่ผสม ยำไก่แซ่บ) do
+    item.("กับข้าว", name, [{"เล็ก", 50}, {"ใหญ่", 100}], [])
   end
 
-  # กับข้าว
-  pork_leg_side = group.("ขาหมู", [multi: true], ~w(เอาหนัง น้ำราดเยอะ))
-  item.("กับข้าว", "ขาหมู", [{"เล็ก", 60}, {"ใหญ่", 120}], groups: [pork_leg_side])
-
-  # เพิ่มเติม — GUESS: prices for everything except ลูกชิ้นลวก.
-  for name <- ~w(ข้าวสวย ข้าวมัน กากเจียว เกี๊ยวทอด) do
-    item.("เพิ่มเติม", name, [{"ธรรมดา", 10}], [])
+  # เพิ่มเติม
+  for {name, price} <- [{"ข้าวสวย", 10}, {"ข้าวมัน", 10}, {"กากเจียว", 20}, {"เกี๊ยวทอด", 20}] do
+    item.("เพิ่มเติม", name, [{"ธรรมดา", price}], [])
   end
 
   item.("เพิ่มเติม", "ลูกชิ้นลวก", [{"30", 30}, {"40", 40}, {"50", 50}], [])
@@ -130,14 +177,18 @@ else
 
   # ไอศกรีม
   cone = group.("ใส่", [required: true], ~w(ถ้วย โคน))
-  flavor = group.("รสชาติ", [multi: true], ~w(วานิลลา ช็อกโกแลต สตรอว์เบอร์รี กะทิ ชาไทย เผือก))
 
-  item.("ไอศกรีม", "ไอศกรีมกะทิสด", [{"ราคาต่อลูก", 10}],
-    groups: [cone, flavor],
-    print: false
-  )
+  flavor =
+    group.(
+      "รสชาติ",
+      [multi: true],
+      ~w(สตรอเบอร์รี ช็อกโกแลตชิพ ช็อกช็อกชิพ เรนโบว์ มะนาว กะทิ เผือก คุกกี้แอนด์ครีม ชาไทย)
+    )
 
-  # ขนมถุง
+  # The round 2 kitchen ticket (0i-7) prints ice cream.
+  item.("ไอศกรีม", "ไอศกรีม", [{"ราคาต่อลูก", 10}], groups: [cone, flavor])
+
+  # ขนมถุง: "ขนมถุงไม่พิมพ์ (หยิบหน้าร้าน)" (0a-3). GUESS: the name ถุงใหญ่.
   item.("ขนมถุง", "ขนมถุง", [{"ถุงเล็ก", 30}, {"ถุงใหญ่", 35}], print: false)
 
   IO.puts("Seeded #{Repo.aggregate(Menu.Item, :count)} menu items.")

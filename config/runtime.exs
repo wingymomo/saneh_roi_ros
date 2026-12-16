@@ -32,6 +32,76 @@ end
 if config_env() == :dev and System.get_env("BOMBADIL") == "1" do
   config :saneh_roi_ros, SanehRoiRos.Repo, database: "saneh_roi_ros_bombadil"
   config :saneh_roi_ros, SanehRoiRosWeb.Endpoint, watchers: []
+  # Bombadil drives the screens, not the paper: no "couldn't print" banner.
+  config :saneh_roi_ros, :printer, transport: nil
+end
+
+# Where kitchen tickets print. A USB printer is found by the ids `lsusb`
+# shows for it, in hex:
+#
+#     export PRINTER_VENDOR_ID=0483
+#     export PRINTER_PRODUCT_ID=070b
+#
+# One reachable as a character device rather than over libusb points
+# PRINTER_DEVICE at it, and one on the network sets PRINTER_HOST (and
+# PRINTER_PORT, 9100 by default). With none of them set - or PRINTER=off -
+# there is no printer, and sending to the kitchen only shows the queue.
+if config_env() != :test and System.get_env("BOMBADIL") != "1" do
+  usb_id = fn name ->
+    case System.get_env(name) do
+      nil ->
+        nil
+
+      value ->
+        case value |> String.trim() |> String.replace_prefix("0x", "") |> Integer.parse(16) do
+          {id, ""} ->
+            id
+
+          _other ->
+            IO.warn("#{name} must be a USB id in hex, like 0483, not #{inspect(value)}: ignored.")
+            nil
+        end
+    end
+  end
+
+  printer_device = System.get_env("PRINTER_DEVICE")
+  printer_host = System.get_env("PRINTER_HOST")
+  printer_vendor_id = usb_id.("PRINTER_VENDOR_ID")
+  printer_product_id = usb_id.("PRINTER_PRODUCT_ID")
+
+  cond do
+    System.get_env("PRINTER") == "off" ->
+      config :saneh_roi_ros, :printer, transport: nil
+
+    printer_device ->
+      config :saneh_roi_ros, :printer, transport: {:device, path: printer_device}
+
+    printer_host ->
+      port =
+        case Integer.parse(System.get_env("PRINTER_PORT", "9100")) do
+          {port, ""} -> port
+          _other -> 9100
+        end
+
+      config :saneh_roi_ros, :printer, transport: {:tcp, host: printer_host, port: port}
+
+    printer_vendor_id && printer_product_id ->
+      config :saneh_roi_ros, :printer,
+        transport:
+          {:usb, vendor_id: printer_vendor_id, product_id: printer_product_id, timeout: 30_000}
+
+    printer_vendor_id || printer_product_id ->
+      IO.warn(
+        "PRINTER_VENDOR_ID and PRINTER_PRODUCT_ID go together, but only one is set: no printer."
+      )
+
+    true ->
+      :ok
+  end
+
+  if font = System.get_env("PRINTER_FONT") do
+    config :saneh_roi_ros, :printer, font: font
+  end
 end
 
 # Where a table's PromptPay transfer goes, as `kind:value`. Either the shop's

@@ -19,6 +19,15 @@ config :saneh_roi_ros,
 # Without it the โอน / QR tab says PromptPay is not set up; cash still works.
 config :saneh_roi_ros, promptpay: nil
 
+# The kitchen printer ใบครัว go out on (see SanehRoiRos.Printing). None by
+# default: the app works without one. Which printer it is depends on the
+# machine, so config/runtime.exs reads it from the environment (PRINTER_*,
+# e.g. in mise.local.toml).
+config :saneh_roi_ros, :printer,
+  transport: nil,
+  font: "Noto Sans Thai",
+  cut: :none
+
 config :saneh_roi_ros, SanehRoiRosWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,

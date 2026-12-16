@@ -9,16 +9,21 @@ defmodule SanehRoiRos.Application do
   def start(_type, _args) do
     SanehRoiRos.Payments.warn_if_invalid()
 
-    children = [
-      SanehRoiRosWeb.Telemetry,
-      SanehRoiRos.Repo,
-      {DNSCluster, query: Application.get_env(:saneh_roi_ros, :dns_cluster_query) || :ignore},
-      {Phoenix.PubSub, name: SanehRoiRos.PubSub},
-      # Start a worker by calling: SanehRoiRos.Worker.start_link(arg)
-      # {SanehRoiRos.Worker, arg},
-      # Start to serve requests, typically the last entry
-      SanehRoiRosWeb.Endpoint
-    ]
+    # The kitchen printer joins the tree only when the shop has one, and
+    # connects in the background, so a printer that is switched off - or
+    # missing altogether - does not hold up the boot.
+    children =
+      [
+        SanehRoiRosWeb.Telemetry,
+        SanehRoiRos.Repo,
+        {DNSCluster, query: Application.get_env(:saneh_roi_ros, :dns_cluster_query) || :ignore},
+        {Phoenix.PubSub, name: SanehRoiRos.PubSub}
+      ] ++
+        SanehRoiRos.Printing.child_specs() ++
+        [
+          # Start to serve requests, typically the last entry
+          SanehRoiRosWeb.Endpoint
+        ]
 
     # See https://elixir.hexdocs.pm/Supervisor.html
     # for other strategies and supported options

@@ -337,6 +337,40 @@ defmodule SanehRoiRos.Orders do
     notify({:ok, round})
   end
 
+  @doc """
+  What the kitchen ticket of a sent round prints, or `nil` when the round is
+  gone.
+
+  A map of the table's number, the round's queue number and place among the
+  order's rounds (1 for the first), the first round's queue number (which a
+  round 2+ ticket points back to), when it was sent, and its lines.
+  """
+  def kitchen_ticket(round_id) do
+    round =
+      Repo.one(
+        from r in Round,
+          where: r.id == ^round_id,
+          preload: [
+            :items,
+            order: [:table, rounds: ^from(r in Round, order_by: r.id)]
+          ]
+      )
+
+    if round do
+      rounds = round.order.rounds
+
+      %{
+        round_id: round.id,
+        table_number: round.order.table.number,
+        queue_no: round.queue_no,
+        round_number: Enum.find_index(rounds, &(&1.id == round.id)) + 1,
+        first_queue_no: hd(rounds).queue_no,
+        sent_at: round.sent_at,
+        lines: Enum.sort_by(round.items, & &1.id)
+      }
+    end
+  end
+
   # ---------------------------------------------------------------- paying
 
   @doc """

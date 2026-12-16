@@ -47,6 +47,11 @@ config :wallaby,
 # target set the application env themselves.
 config :saneh_roi_ros, promptpay: {:id, "000-000-0000"}
 
+# No printer in test: rendering a ticket shells out to pango-view, so the
+# tests that exercise printing start a printer of their own against
+# `Escpos.Transport.Buffer` instead.
+config :saneh_roi_ros, :printer, transport: nil
+
 # In test we don't send emails
 config :saneh_roi_ros, SanehRoiRos.Mailer, adapter: Swoosh.Adapters.Test
 
