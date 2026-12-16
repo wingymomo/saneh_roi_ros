@@ -34,6 +34,13 @@ defmodule SanehRoiRos.Printing.Raster do
   @default_font "Noto Sans Thai"
   @default_size 24
 
+  # Pango draws type anti-aliased, in greys; a pixel at least this dark is
+  # inked. A thermal printer only has black and white dots, and cutting at
+  # mid-grey (128) dropped the grey edges, leaving regular weight and tone
+  # marks thin and broken. Counting the light greys as ink too keeps the
+  # strokes whole.
+  @ink_threshold 200
+
   @typedoc "A bitmap: its size, and one list of `ink?` booleans per row."
   @type bitmap() :: PNG.bitmap()
 
@@ -89,7 +96,7 @@ defmodule SanehRoiRos.Printing.Raster do
 
     try do
       case System.cmd("pango-view", args, stderr_to_stdout: true) do
-        {_output, 0} -> path |> File.read!() |> PNG.decode()
+        {_output, 0} -> path |> File.read!() |> PNG.decode(@ink_threshold)
         {output, code} -> raise "pango-view exited #{code}: #{output}"
       end
     after

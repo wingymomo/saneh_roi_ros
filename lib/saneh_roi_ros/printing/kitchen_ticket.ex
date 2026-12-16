@@ -11,7 +11,7 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
     3. when it was sent, how many lines, how many go in a bag
     4. the lines eaten in the shop: name and size in bold, `×N` flush right,
        the options under it, a note in a bold box
-    5. the lines going home under a black bar, boxed together
+    5. the lines going home under a black tab, boxed together
     6. how many lines, when it printed, and which lines the kitchen does not
        make (`print_to_kitchen: false`, picked up at the counter instead)
 
@@ -26,17 +26,17 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
   @shop_utc_offset 7 * 60 * 60
 
   # Type sizes, in dots.
-  @queue_size 64
-  @table_size 30
-  @round_size 18
-  @added_size 20
-  @meta_size 19
-  @group_size 18
-  @item_size 24
-  @quantity_size 26
-  @option_size 23
-  @note_size 20
-  @bar_size 21
+  @queue_size 72
+  @table_size 36
+  @round_size 24
+  @added_size 26
+  @meta_size 24
+  @group_size 24
+  @item_size 32
+  @quantity_size 34
+  @option_size 30
+  @note_size 28
+  @bar_size 28
 
   # Air between a name and the quantity flush right of it, so a wrapped name
   # never touches its figure; and room the options leave on their right.
@@ -46,6 +46,9 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
   # Inside a box: its border, then this much paper before the text.
   @border 2
   @box_padding 8
+
+  # Black around the takeaway label, either side of it.
+  @tab_padding 12
 
   @typedoc "A round as `SanehRoiRos.Orders.kitchen_ticket/1` returns it."
   @type ticket() :: %{
@@ -182,27 +185,34 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
     ]
   end
 
-  # A black bar with the count in white, and the lines boxed under it.
+  # The count in white on a black tab, the lines boxed under it. The tab
+  # is only as wide as its label: a cheap thermal head can't fire a whole
+  # 384 dot row at once, so a full-width bar printed streaky grey and its
+  # white type filled in.
   defp bag_group([], _font), do: []
 
   defp bag_group(lines, font) do
     label = text("ใส่ถุงกลับบ้าน (#{length(lines)})", font, @bar_size, bold: true)
-
-    bar =
-      [Raster.space(5), Raster.compose([{label, 10}]), Raster.space(5)]
-      |> Enum.concat()
-      |> Raster.invert()
-
-    inset = box_inset(0)
+    tab = Raster.compose([{label |> pad(@tab_padding, 5) |> invert(), 0}])
 
     box =
       lines
-      |> Enum.flat_map(&line(&1, inset, font))
+      |> Enum.flat_map(&line(&1, box_inset(0), font))
       |> Enum.concat()
-      |> Raster.frame(sides: [:right, :bottom, :left], padding: 2)
+      |> Raster.frame(padding: 2)
 
-    [Raster.space(10), bar, box]
+    [Raster.space(10), tab, box]
   end
+
+  defp pad({width, height, rows}, x, y) do
+    width = width + 2 * x
+    blank = List.duplicate(false, width)
+    side = List.duplicate(false, x)
+    rows = Enum.map(rows, &(side ++ &1 ++ side))
+    {width, height + 2 * y, List.duplicate(blank, y) ++ rows ++ List.duplicate(blank, y)}
+  end
+
+  defp invert({width, height, rows}), do: {width, height, Raster.invert(rows)}
 
   # One line of the order: name and size with the quantity flush right, the
   # options under it, and its note in a box.
