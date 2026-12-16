@@ -9,6 +9,15 @@ defmodule SanehRoiRos.Application do
   def start(_type, _args) do
     SanehRoiRos.Payments.warn_if_invalid()
 
+    # Reports crashes - a LiveView, the printer, any process - to Sentry. Only
+    # crashes: plain Logger.error messages stay in the log.
+    :logger.add_handler(:sentry_handler, Sentry.LoggerHandler, %{
+      config: %{
+        capture_metadata: [:request_id],
+        rate_limiting: [max_events: 10, interval: 1_000]
+      }
+    })
+
     # The kitchen printer joins the tree only when the shop has one, and
     # connects in the background, so a printer that is switched off - or
     # missing altogether - does not hold up the boot.

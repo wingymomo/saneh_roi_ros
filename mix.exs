@@ -49,6 +49,8 @@ defmodule SanehRoiRos.MixProject do
       {:phoenix_live_view, "~> 1.2.0"},
       {:lazy_html, ">= 0.1.0", only: :test},
       {:wallaby, "~> 0.30", runtime: false, only: :test},
+      # Sentry.Test points the SDK at a local Bypass server.
+      {:bypass, "~> 2.1", only: :test},
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:heroicons,
@@ -60,6 +62,7 @@ defmodule SanehRoiRos.MixProject do
        depth: 1},
       {:swoosh, "~> 1.16"},
       {:req, "~> 0.5"},
+      {:sentry, "~> 14.2"},
       {:anubis_mcp, "~> 2.2"},
       {:telemetry_metrics, "~> 1.0"},
       {:telemetry_poller, "~> 1.0"},
@@ -96,7 +99,9 @@ defmodule SanehRoiRos.MixProject do
       "assets.deploy": [
         "tailwind saneh_roi_ros --minify",
         &bun_build(["--minify" | &1]),
-        "phx.digest"
+        "phx.digest",
+        # The app's source, for Sentry to show the code around each error.
+        "sentry.package_source_code"
       ],
       precommit: ["compile --warnings-as-errors", "deps.unlock --unused", "format", "test"]
     ]

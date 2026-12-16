@@ -28,6 +28,16 @@ config :saneh_roi_ros, :printer,
   font: "Noto Sans Thai",
   cut: :partial
 
+# Errors go to Sentry when SENTRY_DSN is set; without it nothing is sent.
+#
+# Reports show the lines of code around each frame of a stack trace, read from
+# the source that `mix assets.deploy` packages (mix sentry.package_source_code).
+# A build that skipped it still reports errors, just without those lines.
+config :sentry,
+  environment_name: config_env(),
+  enable_source_code_context: true,
+  root_source_code_paths: [File.cwd!()]
+
 config :saneh_roi_ros, SanehRoiRosWeb.Endpoint,
   url: [host: "localhost"],
   adapter: Bandit.PhoenixAdapter,

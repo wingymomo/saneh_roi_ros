@@ -19,8 +19,8 @@ defmodule SanehRoiRosWeb.Endpoint do
   end
 
   socket "/live", Phoenix.LiveView.Socket,
-    websocket: [connect_info: [:user_agent, session: @session_options]],
-    longpoll: [connect_info: [:user_agent, session: @session_options]]
+    websocket: [connect_info: [:peer_data, :uri, :user_agent, session: @session_options]],
+    longpoll: [connect_info: [:peer_data, :uri, :user_agent, session: @session_options]]
 
   # Serve at "/" the static files from "priv/static" directory.
   #
@@ -54,6 +54,10 @@ defmodule SanehRoiRosWeb.Endpoint do
     parsers: [:urlencoded, :multipart, :json],
     pass: ["*/*"],
     json_decoder: Phoenix.json_library()
+
+  # Request details on errors reported to Sentry. Bandit reports a crashing
+  # request on its own, so there is no Sentry.PlugCapture.
+  plug Sentry.PlugContext
 
   plug Plug.MethodOverride
   plug Plug.Head
