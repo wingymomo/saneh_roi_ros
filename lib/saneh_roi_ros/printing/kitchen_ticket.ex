@@ -26,17 +26,17 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
   @shop_utc_offset 7 * 60 * 60
 
   # Type sizes, in dots.
-  @queue_size 65
-  @table_size 31
-  @round_size 19
-  @added_size 21
-  @meta_size 20
-  @group_size 19
-  @item_size 25
-  @quantity_size 27
-  @option_size 24
-  @note_size 21
-  @bar_size 22
+  @queue_size 72
+  @table_size 36
+  @round_size 24
+  @added_size 26
+  @meta_size 24
+  @group_size 24
+  @item_size 32
+  @quantity_size 34
+  @option_size 30
+  @note_size 28
+  @bar_size 28
 
   # Air between a name and the quantity flush right of it, so a wrapped name
   # never touches its figure; and room the options leave on their right.
