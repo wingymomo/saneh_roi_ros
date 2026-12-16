@@ -21,6 +21,9 @@ defmodule SanehRoiRos.Application do
       ] ++
         SanehRoiRos.Printing.child_specs() ++
         [
+          # The router serves /mcp, so start it even when the endpoint does not
+          # listen (tests drive it through Phoenix.ConnTest).
+          {SanehRoiRosWeb.MCP.Server, transport: {:streamable_http, start: true}},
           # Start to serve requests, typically the last entry
           SanehRoiRosWeb.Endpoint
         ]

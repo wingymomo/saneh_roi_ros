@@ -58,10 +58,11 @@ defmodule SanehRoiRosWeb.Router do
     end
   end
 
-  # Other scopes may use custom stacks.
-  # scope "/api", SanehRoiRosWeb do
-  #   pipe_through :api
-  # end
+  # MCP server for AI assistants (Streamable HTTP). Read-only tools; there is
+  # no staff login yet, so it is as open as the rest of the app.
+  scope "/mcp" do
+    forward "/", Anubis.Server.Transport.StreamableHTTP.Plug, server: SanehRoiRosWeb.MCP.Server
+  end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development
   if Application.compile_env(:saneh_roi_ros, :dev_routes) do

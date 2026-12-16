@@ -302,4 +302,36 @@ defmodule SanehRoiRos.OrdersTest do
       refute_receive :orders_changed, 50
     end
   end
+
+  describe "count_placed/1" do
+    defp place(ctx, table, date) do
+      {:ok, _} = Orders.add_line(table, ctx.item, ctx.regular.id, picks(ctx))
+      {:ok, _} = Orders.send_to_kitchen(table, date)
+    end
+
+    test "counts an order once, on the day its first round was sent", ctx do
+      place(ctx, ctx.table, @today)
+      place(ctx, ctx.table, @today)
+      place(ctx, ctx.table, Date.add(@today, 1))
+      place(ctx, ctx.other_table, Date.add(@today, 1))
+
+      assert %{placed: 1, open: 1, paid: 0} = Orders.count_placed(@today)
+      assert %{placed: 1} = Orders.count_placed(Date.add(@today, 1))
+    end
+
+    test "leaves out lines not sent yet", ctx do
+      {:ok, _} = Orders.add_line(ctx.table, ctx.item, ctx.regular.id, picks(ctx))
+
+      assert %{placed: 0, open: 0, paid: 0} = Orders.count_placed(@today)
+    end
+
+    test "keeps counting an order after it is paid", ctx do
+      place(ctx, ctx.table, @today)
+      total = ctx.table |> Orders.get_open_order() |> Map.fetch!(:items) |> Orders.total()
+      {:ok, _} = Orders.pay(ctx.table, %{method: :promptpay, total: total})
+      place(ctx, ctx.table, @today)
+
+      assert %{date: @today, placed: 2, open: 1, paid: 1} = Orders.count_placed(@today)
+    end
+  end
 end
