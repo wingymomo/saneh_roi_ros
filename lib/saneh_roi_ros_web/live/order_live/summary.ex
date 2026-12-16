@@ -100,8 +100,11 @@ defmodule SanehRoiRosWeb.OrderLive.Summary do
     %{table: table} = socket.assigns
     {:ok, round} = Orders.send_to_kitchen(table)
 
+    # The table plan shows the queue number and prints the round's ticket.
     socket =
-      if round, do: put_flash(socket, :sent, "#{table.number}:#{round.queue_no}"), else: socket
+      if round,
+        do: put_flash(socket, :sent, "#{table.number}:#{round.queue_no}:#{round.id}"),
+        else: socket
 
     {:noreply, push_navigate(socket, to: ~p"/")}
   end

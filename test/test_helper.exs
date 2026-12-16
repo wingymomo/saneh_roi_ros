@@ -17,5 +17,10 @@ exclude =
       [:feature]
   end
 
+# Rendering a kitchen ticket shells out to pango-view. Where it is missing the
+# tests that put a round on paper are skipped, so the suite still runs on a
+# machine that never prints anything.
+exclude = if System.find_executable("pango-view"), do: exclude, else: [:pango | exclude]
+
 ExUnit.start(exclude: exclude)
 Ecto.Adapters.SQL.Sandbox.mode(SanehRoiRos.Repo, :manual)

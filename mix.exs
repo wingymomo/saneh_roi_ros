@@ -66,7 +66,11 @@ defmodule SanehRoiRos.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
-      {:promptpay, path: "promptpay"}
+      {:promptpay, path: "promptpay"},
+      # The kitchen printer. `usbex` is optional to `escpos` — declaring it
+      # here is what compiles `Escpos.Transport.USB` into the build.
+      {:escpos, github: "wingymomo/escpos"},
+      {:usbex, github: "wingymomo/usbex"}
     ]
   end
 

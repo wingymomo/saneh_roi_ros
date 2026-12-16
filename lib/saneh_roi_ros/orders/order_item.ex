@@ -42,13 +42,29 @@ defmodule SanehRoiRos.Orders.OrderItem do
       ...> })
       "พิเศษ · เส้นเล็ก · ไข่ ×3"
   """
-  def details(%__MODULE__{variant_name: variant, selections: selections}) do
-    options =
-      Enum.map(selections, fn
-        %{"name" => name, "quantity" => 1} -> name
-        %{"name" => name, "quantity" => quantity} -> "#{name} ×#{quantity}"
-      end)
+  def details(%__MODULE__{variant_name: variant} = line) do
+    Enum.join([variant | options(line)], " · ")
+  end
 
-    Enum.join([variant | options], " · ")
+  @doc """
+  The chosen options alone, without the size: the kitchen ticket prints the
+  size beside the dish's name.
+
+      iex> SanehRoiRos.Orders.OrderItem.options_text(%SanehRoiRos.Orders.OrderItem{
+      ...>   variant_name: "พิเศษ",
+      ...>   selections: [
+      ...>     %{"name" => "เส้นเล็ก", "quantity" => 1},
+      ...>     %{"name" => "ไข่", "quantity" => 3}
+      ...>   ]
+      ...> })
+      "เส้นเล็ก · ไข่ ×3"
+  """
+  def options_text(%__MODULE__{} = line), do: line |> options() |> Enum.join(" · ")
+
+  defp options(%__MODULE__{selections: selections}) do
+    Enum.map(selections, fn
+      %{"name" => name, "quantity" => 1} -> name
+      %{"name" => name, "quantity" => quantity} -> "#{name} ×#{quantity}"
+    end)
   end
 end

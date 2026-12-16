@@ -315,7 +315,7 @@ defmodule SanehRoiRosWeb.OrderLiveTest do
       {path, flash} = assert_redirect(view)
       assert %{rounds: [round]} = Orders.get_open_order(ctx.table)
       assert path == ~p"/"
-      assert flash["sent"] == "1:#{round.queue_no}"
+      assert flash["sent"] == "1:#{round.queue_no}:#{round.id}"
     end
 
     test "shows sent rounds apart from what is added afterwards", %{conn: conn} = ctx do
