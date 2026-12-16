@@ -52,6 +52,11 @@ config :saneh_roi_ros, promptpay: {:id, "000-000-0000"}
 # `Escpos.Transport.Buffer` instead.
 config :saneh_roi_ros, :printer, transport: nil
 
+# Never report to Sentry from the tests, even with SENTRY_DSN exported. A test
+# that checks reporting calls Sentry.Test.setup_sentry/0, which test mode
+# scopes to that test alone.
+config :sentry, dsn: nil, test_mode: true
+
 # In test we don't send emails
 config :saneh_roi_ros, SanehRoiRos.Mailer, adapter: Swoosh.Adapters.Test
 

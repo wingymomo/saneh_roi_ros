@@ -52,6 +52,10 @@ defmodule SanehRoiRosWeb do
     quote do
       use Phoenix.LiveView
 
+      # Request URL, user agent, IP and breadcrumbs of the view's events, on
+      # anything a LiveView reports to Sentry.
+      on_mount Sentry.LiveViewHook
+
       if Application.compile_env(:saneh_roi_ros, :sql_sandbox, false) do
         on_mount SanehRoiRosWeb.LiveSandbox
       end
