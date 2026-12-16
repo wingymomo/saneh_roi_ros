@@ -30,11 +30,11 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
   @table_size 30
   @round_size 18
   @added_size 20
-  @meta_size 16
+  @meta_size 19
   @group_size 18
   @item_size 24
   @quantity_size 26
-  @option_size 19
+  @option_size 23
   @note_size 20
   @bar_size 21
 
@@ -169,7 +169,7 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
       ]
       |> Enum.filter(& &1)
 
-    Raster.compose([{text(Enum.join(parts, " · "), font, @meta_size), 0}])
+    Raster.compose([{text(Enum.join(parts, " · "), font, @meta_size, width: Raster.dots()), 0}])
   end
 
   defp dine_in_group([], _font), do: []
