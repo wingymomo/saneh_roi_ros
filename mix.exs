@@ -48,7 +48,7 @@ defmodule SanehRoiRos.MixProject do
       {:phoenix_live_reload, "~> 1.2", only: :dev},
       {:phoenix_live_view, "~> 1.2.0"},
       {:lazy_html, ">= 0.1.0", only: :test},
-      {:wallaby, "~> 0.30", runtime: false, only: :test},
+      {:wallaby, "~> 0.30", runtime: false, only: [:dev, :test]},
       {:phoenix_live_dashboard, "~> 0.8.3"},
       {:tailwind, "~> 0.5", runtime: Mix.env() == :dev},
       {:heroicons,
