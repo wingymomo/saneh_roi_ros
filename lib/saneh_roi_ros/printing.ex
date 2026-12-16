@@ -12,7 +12,7 @@ defmodule SanehRoiRos.Printing do
       config :saneh_roi_ros, :printer,
         transport: {:usb, vendor_id: 0x0483, product_id: 0x070B, timeout: 30_000},
         font: "Noto Sans Thai",
-        cut: :none
+        cut: :partial
 
   `:transport` is anything `Escpos.Transport` understands — `{:device, path:
   "/dev/usb/lp0"}` prints through the kernel driver instead, `{:tcp, host:
@@ -190,7 +190,7 @@ defmodule SanehRoiRos.Printing do
     [
       Escpos.Commands.initialize_printer(),
       Raster.to_escpos(page),
-      Escpos.Commands.print_and_feed_lines(4)
+      KitchenTicket.finish(cut())
     ]
   end
 
@@ -206,7 +206,7 @@ defmodule SanehRoiRos.Printing do
   def describe_error({:short_write, _written, _total}), do: "พิมพ์ไม่ครบใบ — เช็คกระดาษ"
   def describe_error(reason), do: "เครื่องพิมพ์ขัดข้อง: #{inspect(reason)}"
 
-  defp cut, do: config(:cut) || :none
+  defp cut, do: config(:cut) || :partial
 
   defp config(key), do: :saneh_roi_ros |> Application.get_env(:printer, []) |> Keyword.get(key)
 end

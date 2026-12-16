@@ -1,11 +1,17 @@
-# Places an order through the real UI, in Chrome, so the kitchen ticket comes
-# out of the printer the way it does in the shop.
+# Places an order through the UI of a running server, in a real browser, so
+# the kitchen ticket comes out of the printer the way it does in the shop.
 #
-#     mix run --no-start scripts/place_order.exs [options]
+#     elixir scripts/place_order.exs [options]
 #
-# It sets up the dev database (create, migrate, and seed the menu when it is
-# empty), starts the app with its web server, opens Chrome at phone size, and
-# walks one table through the ordering screens:
+# It treats the app as a black box: it knows nothing of the app's code or
+# database, only what a person sees on the screen - menu names, sizes, option
+# labels - so it runs against any server with the menu from
+# priv/repo/seeds.exs (`mix ecto.setup`), like the one `mix phx.server`
+# starts. The browser is driven with playwright_ex; on its first run the
+# script downloads the Playwright driver and Chromium into
+# ~/.cache/playwright_ex and ~/.cache/ms-playwright.
+#
+# It walks one table through the ordering screens at phone size:
 #
 #   round 1 - the order on the 0i-5 kitchen ticket mockup:
 #             น้ำตก พิเศษ (เส้นเล็ก · หมูตุ๋น · ไม่ใส่ผัก) with a note,
@@ -14,298 +20,290 @@
 #             ticket leaves for the counter
 #   round 2 - ลูกชิ้นลวก 30 and ข้าวสวย, a "สั่งเพิ่ม" ticket (with --rounds 2)
 #
-# The printer is whatever PRINTER_* says (mise.local.toml on a dev machine);
-# with none, the order still goes through and only the queue number shows.
-# The app is started here, so stop `mix phx.server` first: two apps cannot
-# both hold the port, or a USB printer.
+# Whether the ticket printed is read off the screen, as staff would see it.
 #
 # Options:
 #
+#   --url URL    the server (default: http://localhost:4000)
 #   --table N    the table to order for (default: the first free one)
 #   --rounds N   1 or 2 (default: 1)
 #   --show       show the browser window instead of running headless
-#   --port N     the port to serve on (default: PORT, or 4000)
-#
-# Needs Chrome and a matching chromedriver (`mise install`, see mise.toml, or
-# CHROMEDRIVER_PATH).
 
-{opts, _args} =
-  OptionParser.parse!(System.argv(),
-    strict: [table: :integer, rounds: :integer, show: :boolean, port: :integer]
-  )
+# Pinned: bump the ref to pick up a newer playwright_ex.
+Mix.install([
+  {:playwright_ex,
+   github: "wingyplus/playwright_ex", ref: "a9a104e2dc0a73e3ef90fce60cf8f22be152be84"}
+])
 
-# Dev logs every query; the steps below are what is worth reading.
-Logger.configure(level: :info)
+defmodule PlaceOrder.UI do
+  @moduledoc false
+  # The page, the way a person uses it: by what is written on the screen.
 
-rounds = Keyword.get(opts, :rounds, 1)
-port = Keyword.get_lazy(opts, :port, fn -> String.to_integer(System.get_env("PORT", "4000")) end)
+  alias Playwright.{Locator, Page}
 
-# ------------------------------------------------------------------ the app
+  @timeout 10_000
 
-Mix.Task.run("ecto.create", ["--quiet"])
-Mix.Task.run("ecto.migrate", ["--quiet"])
+  def step(message), do: IO.puts("  · #{message}")
 
-endpoint = Application.get_env(:saneh_roi_ros, SanehRoiRosWeb.Endpoint)
+  # Clicks sent before the LiveView socket connects are dropped.
+  def await_live(page, root_id) do
+    page |> Page.locator(".phx-connected ##{root_id}") |> wait(:attached)
+  end
 
-Application.put_env(
-  :saneh_roi_ros,
-  SanehRoiRosWeb.Endpoint,
-  endpoint
-  |> Keyword.put(:server, true)
-  |> Keyword.put(:http, Keyword.put(endpoint[:http] || [], :port, port))
-  # No asset watchers: the script only needs the assets as they are built.
-  |> Keyword.put(:watchers, [])
-)
+  def wait(locator, state \\ :visible, timeout \\ @timeout),
+    do: Locator.wait_for!(locator, state: state, timeout: timeout)
 
-{:ok, _apps} = Application.ensure_all_started(:saneh_roi_ros)
+  def click(locator), do: Locator.click!(locator, timeout: @timeout)
 
-alias SanehRoiRos.Menu
-alias SanehRoiRos.Orders
-alias SanehRoiRos.Printing
-alias SanehRoiRos.Repo
+  def text(locator), do: locator |> Locator.inner_text!() |> String.split() |> Enum.join(" ")
 
-if Repo.aggregate(Menu.Item, :count) == 0, do: Code.eval_file("priv/repo/seeds.exs")
+  def tab(page, category) do
+    page
+    |> Page.locator("#order-tabs")
+    |> Locator.get_by_role(:button, name: category, exact: true)
+    |> click()
+  end
 
-IO.puts(
-  if Printing.available?(),
-    do: "Printing to #{inspect(Printing.transport())}.",
-    else: "No printer set up (PRINTER_*): the order goes through without a ticket."
-)
+  @doc """
+  Opens a dish's options sheet and adds one with the given size and options
+  (`{group, option}` as written on the sheet), note and takeaway switch.
+  """
+  def add_with_options(page, category, name, size, picks, opts \\ []) do
+    step("#{name} #{size} · #{Enum.map_join(picks, " · ", &elem(&1, 1))}")
+    tab(page, category)
 
-# ------------------------------------------------------------------ the browser
+    # The tile shows the dish's name, with its short name under it.
+    page
+    |> Page.locator("#order-entries a")
+    |> Locator.filter(has: Page.get_by_text(page, name, exact: true))
+    |> click()
 
-Application.put_env(:wallaby, :driver, Wallaby.Chrome)
-Application.put_env(:wallaby, :base_url, "http://localhost:#{port}")
-Application.put_env(:wallaby, :screenshot_on_failure, false)
+    sheet = Page.locator(page, "#order-item")
+    wait(sheet)
 
-Application.put_env(:wallaby, :chromedriver,
-  headless: not Keyword.get(opts, :show, false),
-  path: System.get_env("CHROMEDRIVER_PATH", "chromedriver")
-)
+    # A size button holds its name and its price ("พิเศษ" "60").
+    sheet |> Locator.locator("#section-size button") |> Locator.filter(has_text: size) |> click()
 
-case Application.ensure_all_started(:wallaby) do
-  {:ok, _apps} ->
-    :ok
+    for {group, option} <- picks do
+      sheet
+      |> Locator.locator("section")
+      |> Locator.filter(has: Page.get_by_role(page, :heading, name: group, exact: true))
+      |> Locator.get_by_role(:button, name: option, exact: true)
+      |> click()
+    end
 
-  {:error, reason} ->
-    Mix.raise("""
-    Wallaby could not start: #{inspect(reason)}
-    It needs Chrome and a chromedriver of the same major version (`mise install`,
-    see mise.toml, or CHROMEDRIVER_PATH).
-    """)
+    if note = opts[:note], do: sheet |> Locator.locator("#line_note") |> Locator.fill!(note)
+
+    if opts[:takeaway] do
+      switch = Page.get_by_role(page, :switch, name: "ใส่ถุงกลับบ้าน")
+      click(switch)
+      page |> Page.get_by_role(:switch, name: "ใส่ถุงกลับบ้าน", checked: true) |> wait()
+    end
+
+    page |> Page.locator("#add-line:not([disabled])") |> click()
+    wait(sheet, :hidden)
+  end
+
+  @doc """
+  Adds `count` with the −/+ stepper labelled `label`: "ชาไทย แก้ว" for a
+  drink, "ขนมถุง 30 บาท" for a snack, "ข้าวสวย" for an extra.
+  """
+  def add_with_stepper(page, category, label, count) do
+    step("#{label} ×#{count}")
+    tab(page, category)
+    stepper = Page.get_by_role(page, :group, name: label, exact: true)
+
+    for n <- 1..count do
+      stepper |> Locator.locator(~s|button[aria-label^="เพิ่ม"]|) |> click()
+      stepper |> Locator.locator(~s|[id$="-value"]|) |> Locator.filter(has_text: "#{n}") |> wait()
+    end
+  end
+
+  @doc "Adds one with the price button labelled `label`, e.g. \"ลูกชิ้นลวก 30 บาท\"."
+  def add_with_price(page, category, label) do
+    step(label)
+    tab(page, category)
+    page |> Page.get_by_role(:button, name: label, exact: true) |> click()
+    page |> Page.locator("#order-bar") |> wait()
+  end
+
+  @doc """
+  Sends from the summary and reads the outcome off the table plan: the queue
+  number, and whether the failure alert came up instead of the ticket.
+  """
+  def send_to_kitchen(page) do
+    page |> Page.locator("#order-bar-cta") |> click()
+    await_live(page, "order-summary")
+    page |> Page.locator("#send-to-kitchen") |> click()
+    await_live(page, "order-tables")
+
+    banner = Page.locator(page, "#sent-banner")
+    wait(banner)
+    queue = queue(text(banner))
+
+    # The ticket prints after the table plan comes up; a failure raises an
+    # alert over it.
+    alert = Page.locator(page, "#print-failed")
+
+    case Locator.wait_for(alert, state: :visible, timeout: 8_000) do
+      :ok -> IO.puts("  ✗ queue ##{queue} sent, but the ticket did not print: #{text(alert)}")
+      {:error, _timeout} -> IO.puts("  ✓ queue ##{queue} sent")
+    end
+
+    queue
+  end
+
+  defp queue(text) do
+    case Regex.run(~r/#(\d+)/, text) do
+      [_, queue] -> queue
+      nil -> "?"
+    end
+  end
 end
 
 defmodule PlaceOrder do
   @moduledoc false
 
-  import Wallaby.Browser
-  import Wallaby.Query, only: [css: 1, css: 2]
+  alias PlaceOrder.UI
+  alias Playwright.{Browser, BrowserContext, Driver, Locator, Page}
 
-  alias SanehRoiRos.Menu
-  alias SanehRoiRos.Repo
+  def main(argv) do
+    {opts, _args} =
+      OptionParser.parse!(argv,
+        strict: [url: :string, table: :integer, rounds: :integer, show: :boolean]
+      )
 
-  @phone {390, 844}
+    url = opts |> Keyword.get(:url, "http://localhost:4000") |> String.trim_trailing("/")
 
-  def start_session do
-    {:ok, session} = Wallaby.start_session()
-    {width, height} = @phone
+    install!()
+    {:ok, pw} = Playwright.start_link()
 
-    # headless Chrome keeps its window at least 500px wide, so the phone size
-    # comes from device emulation instead.
-    {:ok, _} =
-      Wallaby.HTTPClient.request(:post, "#{session.session_url}/goog/cdp/execute", %{
-        cmd: "Emulation.setDeviceMetricsOverride",
-        params: %{width: width, height: height, deviceScaleFactor: 1, mobile: true}
-      })
+    page =
+      pw
+      |> Playwright.launch!(headless: not Keyword.get(opts, :show, false))
+      |> Browser.new_context!(
+        viewport: %Playwright.ViewportSize{width: 390, height: 844},
+        is_mobile: true,
+        has_touch: true
+      )
+      |> BrowserContext.new_page!()
 
-    session
+    try do
+      run(page, url, opts)
+    rescue
+      error ->
+        shot = Path.expand("place_order_failure.png")
+        Page.screenshot(page, path: shot)
+        log = with %Playwright.Error{log: log} <- error, do: Enum.take(log, -6), else: (_ -> [])
+        log = Enum.map_join(log, "", &"\n    #{&1}")
+        IO.puts(:stderr, "Stopped: #{Exception.message(error)}#{log}\nThe screen then: #{shot}")
+        System.halt(1)
+    after
+      Playwright.stop(pw)
+    end
   end
 
-  def step(message), do: IO.puts("  · #{message}")
+  defp run(page, url, opts) do
+    case Page.goto(page, url <> "/") do
+      {:ok, _response} ->
+        :ok
 
-  # Clicks sent before the LiveView socket connects are dropped.
-  def await_live(session, root_id), do: assert_has(session, css(".phx-connected ##{root_id}"))
+      {:error, error} ->
+        raise "#{url} is not answering (#{Exception.message(error)}): start the server"
+    end
 
-  def visit_live(session, path, root_id), do: session |> visit(path) |> await_live(root_id)
+    UI.await_live(page, "order-tables")
 
-  # Scrolls the target to the middle first: a plain click can land on the
-  # sticky category tabs.
-  def click_centered(session, selector) do
-    execute_script(
-      session,
-      ~s|document.querySelector(arguments[0]).scrollIntoView({block: "center"})|,
-      [selector]
+    table =
+      Keyword.get_lazy(opts, :table, fn ->
+        # A free table opens the menu; a busy one, its summary.
+        page
+        |> Page.locator(~s|#tables a[href$="/menu"]|)
+        |> Locator.first()
+        |> Locator.get_attribute!("id")
+        |> String.replace_prefix("tables-", "")
+      end)
+
+    table_tile = Page.locator(page, "#tables-#{table}")
+
+    IO.puts("Table #{table}, round 1:")
+    UI.click(table_tile)
+    UI.await_live(page, "order-menu")
+
+    UI.add_with_options(
+      page,
+      "ก๋วยเตี๋ยว",
+      "น้ำตก",
+      "พิเศษ",
+      [{"เส้น", "เส้นเล็ก"}, {"เนื้อสัตว์", "หมูตุ๋น"}, {"ไม่ใส่", "ไม่ใส่ผัก"}],
+      note: "ขอผักดองเยอะ"
     )
 
-    click(session, css(selector))
-  end
+    UI.add_with_stepper(page, "เครื่องดื่ม", "ชาไทย แก้ว", 2)
 
-  def item(name) do
-    Menu.Item
-    |> Repo.get_by!(name: name)
-    |> Repo.preload([:price_variants, option_groups: :options])
-  end
+    UI.add_with_options(
+      page,
+      "ก๋วยเตี๋ยว",
+      "น้ำตก",
+      "ธรรมดา",
+      [{"เส้น", "เส้นใหญ่"}, {"เนื้อสัตว์", "หมูสับ"}],
+      takeaway: true
+    )
 
-  def variant(item, name) do
-    Enum.find(item.price_variants, &(&1.name == name)) ||
-      raise "#{item.name} has no size #{name}"
-  end
+    UI.add_with_options(page, "ข้าว", "ข้าวมันไก่", "พิเศษ", [{"ไก่", "ไก่ผสม"}], takeaway: true)
+    UI.add_with_stepper(page, "ขนมถุง", "ขนมถุง 30 บาท", 1)
 
-  def tab(session, category) do
-    categories = Menu.list_categories()
-    index = Enum.find_index(categories, &(&1.name == category)) || raise "no category #{category}"
-    click_centered(session, "#order-tabs-#{index}")
-  end
+    queues = [UI.send_to_kitchen(page)]
 
-  @doc """
-  Opens `item`'s options sheet and adds one with the given size and options
-  (`{group, option}` names), note and takeaway switch.
-  """
-  def add_with_options(session, category, item, size, picks, opts \\ []) do
-    step("#{item.name} #{size} · #{Enum.map_join(picks, " · ", &elem(&1, 1))}")
-    tab(session, category)
-    click_centered(session, "#entries-#{item.id}")
-    assert_has(session, css("#order-item"))
+    queues =
+      if Keyword.get(opts, :rounds, 1) >= 2 do
+        IO.puts("Table #{table}, round 2:")
+        UI.click(table_tile)
+        UI.await_live(page, "order-summary")
+        page |> Page.locator("#order-more") |> UI.click()
+        UI.await_live(page, "order-menu")
 
-    click_centered(session, "#size-#{variant(item, size).id}")
+        UI.add_with_price(page, "เพิ่มเติม", "ลูกชิ้นลวก 30 บาท")
+        UI.add_with_stepper(page, "เพิ่มเติม", "ข้าวสวย", 1)
 
-    for {group_name, option_name} <- picks do
-      group =
-        Enum.find(item.option_groups, &(&1.name == group_name)) ||
-          raise "#{item.name} has no option group #{group_name}"
-
-      option =
-        Enum.find(group.options, &(&1.name == option_name)) ||
-          raise "#{group_name} has no option #{option_name}"
-
-      click_centered(session, "#option-#{group.id}-#{option.id}")
-    end
-
-    if note = opts[:note], do: fill_in(session, css("#line_note"), with: note)
-
-    if opts[:takeaway] do
-      click_centered(session, "#line-takeaway")
-      assert_has(session, css("#line-takeaway[aria-checked='true']"))
-    end
-
-    click_centered(session, "#add-line")
-    assert_has(session, css("#order-menu"))
-  end
-
-  @doc "Adds `count` of a drink or snack size with its row's stepper."
-  def add_with_stepper(session, category, item, size, count, stepper_suffix \\ "") do
-    step("#{item.name} #{size} ×#{count}")
-    tab(session, category)
-    stepper = "#entries-#{item.id}-#{variant(item, size).id}#{stepper_suffix}"
-
-    for n <- 1..count do
-      click_centered(session, "#{stepper}-plus")
-      assert_has(session, css("#{stepper}-value", text: "#{n}"))
-    end
-  end
-
-  @doc "Adds one with a price button, as on the เพิ่มเติม tab."
-  def add_with_price(session, category, item, size) do
-    step("#{item.name} #{size}")
-    tab(session, category)
-    click_centered(session, "#entries-#{item.id}-#{variant(item, size).id}")
-    assert_has(session, css("#order-bar"))
-  end
-
-  @doc """
-  Sends from the summary, then waits on the table plan for the ticket: the
-  failure banner, or a quiet few seconds when it printed.
-  """
-  def send_to_kitchen(session, table) do
-    click_centered(session, "#order-bar-cta")
-    await_live(session, "order-summary")
-    click_centered(session, "#send-to-kitchen")
-    await_live(session, "order-tables")
-    assert_has(session, css("#tables-#{table}[data-busy]"))
-
-    if wait_for(session, "#print-failed", 10_000) do
-      message = session |> find(css("#print-failed")) |> Wallaby.Element.text()
-      IO.puts("  ✗ the ticket did not print:\n    #{String.replace(message, "\n", "\n    ")}")
-    else
-      IO.puts("  ✓ sent")
-    end
-  end
-
-  defp wait_for(session, selector, timeout) do
-    deadline = System.monotonic_time(:millisecond) + timeout
-
-    Stream.repeatedly(fn ->
-      cond do
-        has?(session, css(selector)) -> :found
-        System.monotonic_time(:millisecond) > deadline -> :timeout
-        true -> Process.sleep(200)
+        queues ++ [UI.send_to_kitchen(page)]
+      else
+        queues
       end
-    end)
-    |> Enum.find(&(&1 in [:found, :timeout]))
-    |> Kernel.==(:found)
+
+    IO.puts("Done: table #{table}, queue #{Enum.map_join(queues, " ", &"##{&1}")}.")
   end
-end
 
-import PlaceOrder
+  # The driver (Node.js and playwright-core) and Chromium, downloaded once
+  # and kept outside the checkout.
+  defp install! do
+    cache = Path.join(System.user_home!(), ".cache/playwright_ex")
 
-table =
-  Keyword.get_lazy(opts, :table, fn ->
-    case Enum.find(Orders.floor_plan(), &(&1.queues == [])) do
-      nil -> Mix.raise("Every table is busy: pass --table N, or pay one off first.")
-      free -> free.number
+    Application.put_env(
+      :playwright_ex,
+      :install_dir,
+      Path.join(cache, "playwright-#{Driver.version()}")
+    )
+
+    unless Driver.installed?() do
+      IO.puts("Installing the Playwright driver #{Driver.version()}…")
+
+      case Driver.install() do
+        {:ok, _dir} -> :ok
+        {:ok, _dir, :no_node} -> :ok
+        {:error, reason} -> raise "could not install the Playwright driver: #{inspect(reason)}"
+      end
     end
-  end)
 
-session = start_session()
+    {:ok, cli} = Driver.cli_path([])
+    {:ok, node} = Driver.node_path([])
 
-try do
-  IO.puts("Table #{table}, round 1:")
-  session = visit_live(session, "/", "order-tables")
-  click_centered(session, "#tables-#{table}")
-  await_live(session, "order-menu")
-
-  nam_tok = item("น้ำตก")
-
-  add_with_options(
-    session,
-    "ก๋วยเตี๋ยว",
-    nam_tok,
-    "พิเศษ",
-    [{"เส้น", "เส้นเล็ก"}, {"เนื้อสัตว์", "หมูตุ๋น"}, {"ไม่ใส่", "ไม่ใส่ผัก"}],
-    note: "ขอผักดองเยอะ"
-  )
-
-  add_with_stepper(session, "เครื่องดื่ม", item("ชาไทย"), "แก้ว", 2)
-
-  add_with_options(
-    session,
-    "ก๋วยเตี๋ยว",
-    nam_tok,
-    "ธรรมดา",
-    [{"เส้น", "เส้นใหญ่"}, {"เนื้อสัตว์", "หมูสับ"}],
-    takeaway: true
-  )
-
-  add_with_options(session, "ข้าว", item("ข้าวมันไก่"), "พิเศษ", [{"ไก่", "ไก่ผสม"}], takeaway: true)
-  add_with_stepper(session, "ขนมถุง", item("ขนมถุง"), "ถุงเล็ก", 1, "-qty")
-
-  send_to_kitchen(session, table)
-
-  if rounds >= 2 do
-    IO.puts("Table #{table}, round 2:")
-    click_centered(session, "#tables-#{table}")
-    await_live(session, "order-summary")
-    click_centered(session, "#order-more")
-    await_live(session, "order-menu")
-
-    add_with_price(session, "เพิ่มเติม", item("ลูกชิ้นลวก"), "30")
-    add_with_price(session, "เพิ่มเติม", item("ข้าวสวย"), "ธรรมดา")
-
-    send_to_kitchen(session, table)
+    # Quick when Chromium is already there.
+    case System.cmd(node, [cli, "install", "chromium"], stderr_to_stdout: true) do
+      {_output, 0} -> :ok
+      {output, _status} -> raise "could not install Chromium:\n#{output}"
+    end
   end
-
-  %{rounds: sent} = Orders.get_open_order(Orders.get_table_by_number!(table))
-  IO.puts("Done: table #{table}, queue #{Enum.map_join(sent, " ", &"##{&1.queue_no}")}.")
-after
-  Wallaby.end_session(session)
 end
+
+PlaceOrder.main(System.argv())

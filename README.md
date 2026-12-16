@@ -39,6 +39,7 @@ the environment; on a development machine, put it in `mise.local.toml`
 | `PRINTER_HOST`, `PRINTER_PORT` | a network printer (port `9100` by default) |
 | `PRINTER=off` | no printer, even when the others are set |
 | `PRINTER_FONT` | the font family, `Noto Sans Thai` by default |
+| `PRINTER_CUT` | `partial` (default: cut, leaving a tab holding the ticket on), `full`, or `none` for a printer without a cutter |
 
 `0483:070b` is an Xprinter that reports itself as an EPSON TM-T88III.
 

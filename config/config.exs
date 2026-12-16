@@ -26,7 +26,7 @@ config :saneh_roi_ros, promptpay: nil
 config :saneh_roi_ros, :printer,
   transport: nil,
   font: "Noto Sans Thai",
-  cut: :none
+  cut: :partial
 
 config :saneh_roi_ros, SanehRoiRosWeb.Endpoint,
   url: [host: "localhost"],
