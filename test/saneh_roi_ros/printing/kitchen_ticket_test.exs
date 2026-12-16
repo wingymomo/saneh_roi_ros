@@ -36,14 +36,20 @@ defmodule SanehRoiRos.Printing.KitchenTicketTest do
 
     assert <<0x1B, ?@, 0x1B, ?a, 0, rest::binary>> = bytes
     assert length(:binary.matches(rest, <<0x1D, ?v, ?0, 0>>)) > 5
-    assert String.ends_with?(bytes, <<0x1B, ?d, 4>>)
+    # A partial cut by default, after a short bottom margin.
+    assert String.ends_with?(bytes, <<0x1B, ?d, 2, 0x1D, ?V, 66, 0>>)
   end
 
-  test "a cut is sent only when configured" do
-    bytes =
-      [line(%{})] |> ticket() |> KitchenTicket.render(cut: :partial) |> IO.iodata_to_binary()
+  test "the cut can be full, or left out for a printer without a cutter" do
+    render = fn cut ->
+      [line(%{})] |> ticket() |> KitchenTicket.render(cut: cut) |> IO.iodata_to_binary()
+    end
 
-    assert String.ends_with?(bytes, <<0x1D, ?V, 66, 0>>)
+    assert String.ends_with?(render.(:full), <<0x1B, ?d, 2, 0x1D, ?V, 65, 0>>)
+
+    uncut = render.(:none)
+    assert String.ends_with?(uncut, <<0x1B, ?d, 4>>)
+    refute uncut =~ <<0x1D, ?V>>
   end
 
   test "takeaway lines, notes and round 2 each take more paper" do

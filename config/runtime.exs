@@ -102,6 +102,16 @@ if config_env() != :test and System.get_env("BOMBADIL") != "1" do
   if font = System.get_env("PRINTER_FONT") do
     config :saneh_roi_ros, :printer, font: font
   end
+
+  # How a ticket comes off: partial (the default) leaves a tab holding it on,
+  # none is for a printer without a cutter.
+  case System.get_env("PRINTER_CUT") do
+    nil -> :ok
+    "partial" -> config :saneh_roi_ros, :printer, cut: :partial
+    "full" -> config :saneh_roi_ros, :printer, cut: :full
+    "none" -> config :saneh_roi_ros, :printer, cut: :none
+    other -> IO.warn("PRINTER_CUT=#{other} is not partial, full or none: cutting partially")
+  end
 end
 
 # Where a table's PromptPay transfer goes, as `kind:value`. Either the shop's

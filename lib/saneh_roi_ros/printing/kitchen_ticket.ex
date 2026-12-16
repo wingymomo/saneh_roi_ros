@@ -70,9 +70,10 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
   ## Options
 
     * `:font` - the font family every line is set in
-    * `:cut` - `:none` (the default), `:partial` or `:full`. Most 58 mm
-      printers have no cutter, so the paper is fed clear of the tear bar
-      either way.
+    * `:cut` - `:partial` (the default), `:full` or `:none`. A partial cut
+      leaves a tab holding the ticket on, so it doesn't drop on the floor;
+      `:none` is for a printer without a cutter, and feeds the paper clear
+      of the tear bar instead.
     * `:printed_at` - the time printed in the footer, defaults to now
   """
   @spec render(ticket(), keyword()) :: iodata()
@@ -81,10 +82,18 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
       Commands.initialize_printer(),
       Commands.select_justification(0),
       ticket |> bands(opts) |> Enum.map(&Raster.to_escpos/1),
-      Commands.print_and_feed_lines(4),
-      cut(Keyword.get(opts, :cut, :none))
+      finish(Keyword.get(opts, :cut, :partial))
     ]
   end
+
+  @doc """
+  Ends a page: a bottom margin, then the cut. `GS V` feeds the rest of the
+  way from the print head to the cutter on its own; without a cutter the
+  paper is fed past the tear bar.
+  """
+  @spec finish(:partial | :full | :none) :: iodata()
+  def finish(:none), do: Commands.print_and_feed_lines(4)
+  def finish(cut), do: [Commands.print_and_feed_lines(2), cut(cut)]
 
   @doc """
   The ticket as one band, for looking at it without putting it on paper.
@@ -277,5 +286,4 @@ defmodule SanehRoiRos.Printing.KitchenTicket do
 
   defp cut(:partial), do: Commands.select_cut_mode_and_cut_paper(66, 0)
   defp cut(:full), do: Commands.select_cut_mode_and_cut_paper(65, 0)
-  defp cut(:none), do: []
 end
