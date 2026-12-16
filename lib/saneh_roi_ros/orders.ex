@@ -371,6 +371,39 @@ defmodule SanehRoiRos.Orders do
     end
   end
 
+  # ---------------------------------------------------------------- reporting
+
+  @doc """
+  How many orders were placed on `date`, the shop's day.
+
+  An order is placed when its first round goes to the kitchen, and counts on
+  that day only: later rounds, or paying after midnight, never count it again.
+  Lines still waiting to be sent are not an order yet. Returns the count with
+  how many of those orders are still `open` and how many are `paid`.
+  """
+  def count_placed(%Date{} = date \\ Menu.today()) do
+    first_sent =
+      from r in Round,
+        group_by: r.order_id,
+        having: min(r.queue_date) == ^date,
+        select: %{order_id: r.order_id}
+
+    counts =
+      from(o in Order,
+        join: f in subquery(first_sent),
+        on: f.order_id == o.id,
+        group_by: o.status,
+        select: {o.status, count(o.id)}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    open = Map.get(counts, "open", 0)
+    paid = Map.get(counts, "paid", 0)
+
+    %{date: date, placed: open + paid, open: open, paid: paid}
+  end
+
   # ---------------------------------------------------------------- paying
 
   @doc """
