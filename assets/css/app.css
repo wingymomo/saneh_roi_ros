@@ -6,7 +6,12 @@
 
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss" source(none);
-@import "phoenix-colocated/saneh_roi_ros/colocated.css";
+/* No phoenix-colocated/saneh_roi_ros/colocated.css import: the app has no
+   colocated CSS, only colocated hooks (bundled by app.js), so the file is
+   always empty. LiveView deletes and rewrites it on every compile, and the
+   Tailwind watcher rebuilding in that gap failed with "Can't resolve
+   'phoenix-colocated/saneh_roi_ros/colocated.css'". Add the import back with
+   the first <style :type={Phoenix.LiveView.ColocatedCSS}>. */
 @source "../css";
 @source "../js";
 @source "../../lib/saneh_roi_ros_web";
